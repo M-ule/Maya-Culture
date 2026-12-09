@@ -581,7 +581,165 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 .resource-quest-totals,.currency-quest-help{font-size:13px;line-height:1.5;word-break:keep-all}
 .currency-quests{margin:12px 0}
 .currency-quests>summary{font-size:16px;font-weight:700;cursor:pointer}
-</style></head>
+</style><style>
+/* Production dimensions shared with the China simulator. */
+#panel-prod [data-prod-card] > :is(.sectionbar,.section-title-row) {
+  display:flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px;
+}
+#panel-prod [data-prod-card] .production-section-title {
+  display:flex;
+  flex:1 1 0;
+  align-items:center;
+  min-width:0;
+  flex-wrap:wrap;
+  gap:4px 10px;
+}
+#panel-prod [data-prod-card] :is(.production-title-meta,.product-title-meta) {
+  display:flex;
+  flex-wrap:wrap;
+  min-width:0;
+  font-size:13px;
+}
+#panel-prod [data-prod-card] :is(.detail-summary,.muted)[id] {
+  margin:0;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+#panel-prod [data-prod-card] > :is(.sectionbar,.section-title-row) h2 {
+  flex:none;
+  padding:10px 15px;
+  font-size:21px;
+  line-height:1.45;
+}
+#panel-prod [data-prod-card] :is(.detail-open,.detail-open-btn,.section-actions > button,#resourceDetailOpen,#productDetailOpen) {
+  min-height:44px;
+  padding:8px 12px;
+  line-height:1.35;
+}
+#panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] :is(.number-step,.step-wrap) input {
+  height:100%;
+  min-height:0;
+}
+@media(min-width:1101px){
+  #panel-prod table[data-prod-grid] {table-layout:fixed;}
+  #panel-prod table[data-prod-grid] thead th:nth-child(n) {width:auto!important;}
+  #panel-prod table[data-prod-grid] thead th:first-child {width:190px!important;}
+  #panel-prod table[data-prod-grid] thead th[data-label="생산 방식"] {width:185px!important;}
+  #panel-prod table:is(#t1,#t2,#t3,#tResource,#tProduct)[data-prod-grid] thead th:is([data-label="운영 시간(h)"],[data-label="행복도(%)"]) {width:128px!important;}
+  /* These cells hold two treasure inputs or three material purchases. */
+  #panel-prod table[data-prod-grid="treasure"] thead th[data-label="현재 보유량"] {width:22%!important;}
+  #panel-prod table[data-prod-grid] :is(th,td) {
+    height:64px;
+    padding:9px 10px;
+    line-height:1.4;
+  }
+  #panel-prod table[data-prod-grid] th .term-text {white-space:normal;}
+}
+@media(max-width:1100px){
+  #panel-prod table[data-prod-grid] tbody tr {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #panel-prod table[data-prod-grid] tbody td {
+    grid-column:auto;
+    min-height:66px;
+    padding:8px;
+    gap:5px;
+    font-size:16px;
+    line-height:1.4;
+  }
+  #panel-prod table[data-prod-grid] tbody td:first-child {
+    grid-column:1/-1;
+    min-height:42px;
+    padding:9px;
+  }
+  #panel-prod table[data-prod-grid] tbody td > .mobilelabel {
+    margin:0;
+    font-size:12px;
+    line-height:1.4;
+  }
+  #panel-prod table[data-prod-grid] tbody td[data-label]:not(:first-child)::before {margin:0;}
+  #panel-prod table[data-prod-grid] tbody td > :is(select,input:not([type=checkbox]),.number-step,.step-wrap) {
+    width:100%;
+    height:48px;
+    min-height:48px;
+    font-size:16px;
+  }
+  #panel-prod table[data-prod-grid] tbody td :is(.number-step,.step-wrap) input {height:100%;min-height:0;}
+  #panel-prod table[data-prod-grid] tbody td:has(> :is(select,input:not([type=checkbox]),.number-step,.step-wrap)) {min-height:86.8px;}
+  #panel-prod table[data-prod-grid="treasure"] tbody td.viking-stock {grid-column:1/-1;}
+}
+@media(max-width:720px){
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] > :is(.sectionbar,.section-title-row) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:14px;
+  }
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] > :is(.sectionbar,.section-title-row) h2 {
+    grid-area:1/1;
+    justify-self:start;
+    min-width:0;
+    padding:8px;
+    line-height:1.5;
+  }
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] :is(.settings-actions,.title-actions,.production-settings-actions) {display:contents;}
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] button[data-setting-action] {
+    width:100%;
+    min-width:0;
+    height:44px;
+    min-height:44px;
+    justify-self:stretch;
+    margin:0;
+    padding:7px;
+    font-size:13px;
+    white-space:normal;
+  }
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] [data-setting-action="photo"] {grid-area:1/2;}
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] [data-setting-action="save"] {grid-area:2/1;}
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] [data-setting-action="restore"] {grid-area:2/2;}
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] [data-setting-action="reset"] {grid-area:3/1;}
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] [data-setting-action="view"] {grid-area:3/2;}
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] :is(.settings,.production-settings-fields) :is(select,.number-step,.step-wrap) {
+    height:48px;
+    min-height:48px;
+  }
+  #panel-prod [data-prod-card] > :is(.sectionbar,.section-title-row) {gap:8px;margin-bottom:12px;}
+  #panel-prod [data-prod-card] > :is(.sectionbar,.section-title-row) h2 {
+    padding:8px;
+    font-size:18px;
+  }
+  #panel-prod [data-prod-card] .production-section-title {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:4px;
+  }
+  #panel-prod [data-prod-card] .production-section-title :is(.production-title-meta,.product-title-meta) {
+    margin-inline-start:12px;
+    font-size:12px;
+  }
+  #panel-prod [data-prod-card] .production-section-title > :is(.detail-summary,.muted)[id] {
+    margin-inline-start:12px;
+    font-size:12px;
+  }
+  #panel-prod [data-prod-card] :is(.detail-open,.detail-open-btn,.section-actions > button,#resourceDetailOpen,#productDetailOpen) {
+    min-width:84px;
+    padding:8px 10px;
+    font-size:13px;
+  }
+  #panel-prod:not(.expanded) table[data-prod-grid="purchase"] tbody tr {grid-template-columns:minmax(0,.9fr) repeat(2,minmax(0,1fr));}
+  #panel-prod:not(.expanded) table[data-prod-grid="purchase"] tbody td:first-child {grid-column:1;min-height:66px;}
+}
+@media(max-width:359px){
+  #panel-prod [data-prod-card] > :is(.sectionbar,.section-title-row) h2 {padding:8px 6px;font-size:17px;}
+  #panel-prod [data-prod-card] :is(.detail-open,.detail-open-btn,.section-actions > button,#resourceDetailOpen,#productDetailOpen) {min-width:76px;font-size:12px;}
+}
+</style>
+</head>
 <body><main>
 <h1>마야 문명 시뮬레이터</h1>
 <div class="legend">
@@ -594,13 +752,13 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 </nav>
 <div aria-labelledby="tab-prod" class="panel active" id="panel-prod" role="tabpanel">
 <nav aria-label="영역 바로가기" class="mobile-section-nav"><a href="#resourcesCard">기초 자원</a><a href="#productsCard">상품</a></nav>
-<section class="card" id="productionSettings">
+<section class="card" id="productionSettings" data-prod-settings>
 <div class="section-title-row"><h2>생산 설정 <button aria-label="생산 설정 설명" class="info-tip" data-help-label="생산 설정" data-tip="건물 구성과 운영 시간으로 생산량을 계산합니다. 원료·일꾼 부족에 따른 생산 중단은 자동 반영하지 않습니다." type="button">i</button></h2><div class="title-actions">
-<button class="convert-toggle" id="photoImportBtn" type="button">사진으로 입력</button>
-<button class="convert-toggle" id="saveProduction" type="button" title="자동 저장과 별도로 복원할 기준값을 보관합니다.">기준값 저장</button>
-<button class="convert-toggle" disabled="" id="restoreProduction" type="button" title="별도로 저장해 둔 생산 기준값을 복원합니다.">기준값 불러오기</button>
-<button class="reset-btn" id="resetBtn" type="button">초기화</button>
-<button aria-controls="t1 t2" aria-expanded="false" class="convert-toggle" id="productionView" type="button">상세 보기 ▼</button></div></div>
+<button class="convert-toggle" id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
+<button class="convert-toggle" id="saveProduction" data-setting-action="save" type="button" title="자동 저장과 별도로 복원할 기준값을 보관합니다.">기준값 저장</button>
+<button class="convert-toggle" disabled="" id="restoreProduction" data-setting-action="restore" type="button" title="별도로 저장해 둔 생산 기준값을 복원합니다.">기준값 불러오기</button>
+<button class="reset-btn" id="resetBtn" data-setting-action="reset" type="button">초기화</button>
+<button aria-controls="t1 t2" aria-expanded="false" class="convert-toggle" id="productionView" data-setting-action="view" type="button">상세 보기 ▼</button></div></div>
 <div class="settings">
 <div class="control-field"><label for="wonder">불가사의</label><select aria-label="불가사의" id="wonder"><option>티칼</option><option>치첸이트사</option><option>사일 궁전</option></select></div>
 <div class="control-field"><label for="wLv">보너스 적용 레벨 <button aria-label="보너스 적용 레벨 설명" class="info-tip" data-help-label="보너스 적용 레벨" data-tip="현재 적용받는 불가사의 보너스 레벨입니다." type="button">i</button></label><div class="step-wrap settings-step"><input aria-label="보너스 적용 레벨" class="step-one" id="wLv" max="50" min="0" step="1" type="number"/><div class="step-controls"><button aria-label="보너스 적용 레벨 늘리기" class="step-btn" data-delta="1" type="button">▲</button><button aria-label="보너스 적용 레벨 줄이기" class="step-btn" data-delta="-1" type="button">▼</button></div></div></div>
@@ -608,7 +766,7 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 </div><span aria-live="polite" class="reset-status" id="resetStatus" role="status"></span>
 <div class="summary bonus-summary production-summary" id="bonusBox"></div>
 </section>
-<section class="card" id="resourcesCard">
+<section class="card" id="resourcesCard" data-prod-card>
 <div class="section-title-row">
 <div class="production-section-title"><h2>기초 자원 <button aria-label="기초 자원 설명" class="info-tip" data-help-label="기초 자원" data-tip="보유량과 예상 생산량을 생산 계획에 필요한 원료량과 비교합니다." type="button">i</button></h2><span class="detail-summary" id="resourceDetailSummary">기본 설정 사용</span></div>
 <div class="detail-actions">
@@ -621,7 +779,7 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
  <button type="button" class="info-tip" data-tip="체크한 보상 수량은 불가사의 계산기의 보유량에 반영됩니다. 이미 받은 보상은 현재 보유량에 입력하세요." data-help-label="기초 자원 퀘스트" aria-label="기초 자원 퀘스트 설명">i</button>
 </div>
 <div class="table-wrap">
-<table class="responsive-table" id="t1">
+<table class="responsive-table" id="t1" data-prod-grid="standard">
 <thead><tr>
 <th data-label="자원">자원</th><th data-label="레벨">레벨 <button aria-label="레벨 설명" class="info-tip" data-help-label="레벨" data-tip="생산 건물의 현재 레벨입니다." type="button">i</button></th><th data-label="생산 방식">생산 방식 <button aria-label="생산 방식 설명" class="info-tip" data-help-label="생산 방식" data-tip="연속 생산은 운영 시간만큼, 주기 생산은 완료한 횟수만 생산량·소비량에 반영합니다." type="button">i</button></th><th data-label="건물 수">건물 수 <button aria-label="건물 수 설명" class="info-tip" data-help-label="건물 수" data-tip="소수점도 입력할 수 있습니다. 0.5채는 생산량·소비량을 절반으로 계산합니다." type="button">i</button></th><th data-label="행복도(%)">행복도(%) <button aria-label="행복도(%) 설명" class="info-tip" data-help-label="행복도(%)" data-tip="행복도는 생산량에만 반영하며 원료 소비량에는 반영하지 않습니다." type="button">i</button></th><th data-label="운영 시간(h)">운영 시간(h) <button aria-label="운영 시간(h) 설명" class="info-tip" data-help-label="운영 시간(h)" data-tip="빈칸은 기본 운영 시간을 사용합니다. 0은 생산하지 않습니다." type="button">i</button></th><th data-label="현재 보유량">현재 보유량 <button aria-label="현재 보유량 설명" class="info-tip" data-help-label="현재 보유량" data-tip="음수를 포함한 정수 또는 K·M 단위로 입력하세요. 예: -12000 또는 -12K" type="button">i</button></th><th data-label="잔여/부족">잔여/부족 <button aria-label="잔여/부족 설명" class="info-tip" data-help-label="잔여/부족" data-tip="현재 보유량 + 예상 생산량 − 필요량입니다. 양수는 남는 양, 음수는 부족한 양입니다." type="button">i</button></th><th data-label="예상 생산량">예상 생산량 <button aria-label="예상 생산량 설명" class="info-tip" data-help-label="예상 생산량" data-tip="현재 구성과 운영 시간에 따른 생산량입니다." type="button">i</button></th><th data-label="필요량">필요량 <button aria-label="필요량 설명" class="info-tip" data-help-label="필요량" data-tip="현재 생산 계획을 실행하는 데 필요한 원료량입니다." type="button">i</button></th><th data-label="소요 시간">소요 시간 <button aria-label="소요 시간 설명" class="info-tip" data-help-label="소요 시간" data-tip="현재 보유량을 포함해 필요량을 확보할 때까지 걸리는 총 생산 시간입니다." type="button">i</button></th>
 </tr></thead><tbody></tbody>
@@ -650,7 +808,7 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 <div class="detail-footer"><button class="detail-add" id="resourceDetailAdd" type="button">+ 건물 구성 추가</button><button class="detail-done" data-resource-detail-close="" type="button">완료</button></div>
 </section>
 </div>
-<section class="card" id="productsCard">
+<section class="card" id="productsCard" data-prod-card>
 <div class="section-title-row">
 <div class="production-section-title"><h2>상품 <button aria-label="상품 설명" class="info-tip" data-help-label="상품" data-tip="완료한 생산 주기를 기준으로 생산량과 소비량을 계산합니다." type="button">i</button></h2><div class="product-title-meta"><span class="detail-summary" id="productDetailSummary">기본 설정 사용</span></div></div>
 <div class="detail-actions">
@@ -662,7 +820,7 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
  <button type="button" class="info-tip" data-tip="체크한 보상 수량은 불가사의 계산기의 보유량에 반영됩니다." data-help-label="상품 퀘스트" aria-label="상품 퀘스트 설명">i</button>
 </div>
 <div class="table-wrap">
-<table class="responsive-table" id="t2">
+<table class="responsive-table" id="t2" data-prod-grid="standard">
 <thead><tr>
 <th data-label="상품">상품</th><th data-label="레벨">레벨 <button aria-label="레벨 설명" class="info-tip" data-help-label="레벨" data-tip="생산 건물의 현재 레벨입니다." type="button">i</button></th><th data-label="생산 방식">생산 방식 <button aria-label="생산 방식 설명" class="info-tip" data-help-label="생산 방식" data-tip="연속 생산은 운영 시간만큼, 주기 생산은 완료한 횟수만 생산량·소비량에 반영합니다." type="button">i</button></th><th data-label="건물 수">건물 수 <button aria-label="건물 수 설명" class="info-tip" data-help-label="건물 수" data-tip="소수점도 입력할 수 있습니다. 0.5채는 생산량·소비량을 절반으로 계산합니다." type="button">i</button></th><th data-label="행복도(%)">행복도(%) <button aria-label="행복도(%) 설명" class="info-tip" data-help-label="행복도(%)" data-tip="행복도는 생산량에만 반영하며 원료 소비량에는 반영하지 않습니다." type="button">i</button></th><th data-label="운영 시간(h)">운영 시간(h) <button aria-label="운영 시간(h) 설명" class="info-tip" data-help-label="운영 시간(h)" data-tip="빈칸은 기본 운영 시간을 사용합니다. 0은 생산하지 않습니다." type="button">i</button></th><th data-label="현재 보유량">현재 보유량 <button aria-label="현재 보유량 설명" class="info-tip" data-help-label="현재 보유량" data-tip="음수를 포함한 정수 또는 K·M 단위로 입력하세요. 예: -12000 또는 -12K" type="button">i</button></th><th data-label="예상 생산량">예상 생산량 <button aria-label="예상 생산량 설명" class="info-tip" data-help-label="예상 생산량" data-tip="현재 구성과 운영 시간에 따른 생산량입니다." type="button">i</button></th><th data-label="옥 사용량">옥 사용량 <button aria-label="옥 사용량 설명" class="info-tip" data-help-label="옥 사용량" data-tip="현재 상품 생산 계획에 필요한 옥의 양입니다." type="button">i</button></th><th data-label="흑요석 사용량">흑요석 사용량 <button aria-label="흑요석 사용량 설명" class="info-tip" data-help-label="흑요석 사용량" data-tip="현재 상품 생산 계획에 필요한 흑요석의 양입니다." type="button">i</button></th><th data-label="깃털 사용량">깃털 사용량 <button aria-label="깃털 사용량 설명" class="info-tip" data-help-label="깃털 사용량" data-tip="현재 상품 생산 계획에 필요한 깃털의 양입니다." type="button">i</button></th>
 </tr></thead><tbody></tbody>
