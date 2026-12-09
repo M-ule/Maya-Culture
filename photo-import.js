@@ -539,7 +539,7 @@ function apply(){
 function reset(){
  if(busy)return;
  el('photoFiles').value='';findings=[];render();syncClear();
- status('건물 목록과 보유량 사진을 함께 선택할 수 있습니다.');
+ status('');
 }
 function syncClear(){
  el('photoFiles').disabled=busy;
