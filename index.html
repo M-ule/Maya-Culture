@@ -155,15 +155,7 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 
 
 .product-title-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:13px}
-.quest-reward-note{color:#57705f;line-height:1.5;word-break:keep-all}
-.quest-reward-note strong{color:var(--primary);font-size:16px;font-weight:800}
 @media(max-width:720px){.product-title-meta{margin-left:12px;font-size:12px}.production-section-title .product-title-meta .detail-summary{margin-left:0}}
-.quest-reward-options{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
-.quest-reward-product{color:#315641;font-size:15px;font-weight:700}
-.quest-rewards{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 6px}
-.quest-rewards label{display:inline-flex;align-items:center;gap:4px;min-height:28px;color:#315641;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
-#productsCard .quest-rewards input{width:18px;height:18px;min-width:18px;min-height:18px;margin:0;accent-color:#0b603a}
-@media(max-width:720px){.quest-rewards label{min-height:36px}}
 
 
 @media (max-width:720px){
@@ -311,27 +303,6 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
   .city-tech label,.city-tech button,.city-filter button{min-height:44px}
 }
 
-/* Product-only quest rewards are planned separately from current stock. */
-.quest-caption{font-size:13px;color:var(--muted);line-height:1.45}
-.quest-caption strong{color:var(--primary)}
-.quest-rewards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px}
-.quest-reward{display:grid;grid-template-columns:minmax(0,1fr) minmax(58px,46%);align-items:center;gap:5px;padding:6px;border:1px solid var(--outline);border-radius:7px;background:var(--soft-2)}
-.quest-check{display:flex;align-items:center;gap:5px;min-width:0;min-height:36px;font-size:13px;font-weight:700;word-break:keep-all;cursor:pointer}
-.quest-check input{width:18px;height:18px;min-width:18px;margin:0;accent-color:var(--primary)}
-.quest-reward .quest-amount{min-width:0;min-height:36px;text-align:center;font-size:14px}
-.quest-error{grid-column:1/-1;color:var(--bad);font-size:11px;line-height:1.4}
-@media(max-width:720px){
-  .quest-rewards{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  .quest-reward{grid-template-columns:minmax(0,1fr);padding:5px}
-  .quest-check,.quest-reward .quest-amount{min-height:42px}
-  .quest-reward .quest-amount{font-size:16px}
-}
-.wiki-quest-rewards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.wiki-quest{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid var(--outline);border-radius:7px;background:var(--soft-2);cursor:pointer}
-.wiki-quest input{width:18px;height:18px;min-width:18px;margin:0;accent-color:var(--primary)}
-.wiki-quest strong,.wiki-quest small{display:block}
-.wiki-quest small{margin-top:3px;color:var(--muted);line-height:1.5}
-@media(max-width:620px){.wiki-quest-rewards{grid-template-columns:1fr}.wiki-quest{min-height:44px}}
 
 /* Shared China layout. Only Maya-specific fields and semantics are added below. */
 :root{--font:Arial,'Malgun Gothic',sans-serif;--primary-2:#5a9948;--page:#f1f6ee;--panel:#fff;--text:#19352a;--border:var(--line);--outline:var(--line);--soft-2:var(--calc-bg);--input:var(--input-bg);--muted:#57705f;--ok:#176544;--ok-bg:#d9f0e2;--bad:#ad2634;--bad-bg:#fbe0e3;--input-focus:#b79a1f}
@@ -383,13 +354,7 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 .section-guide summary{cursor:pointer;color:var(--primary);font-weight:600;padding:8px 0}
 .section-guide p{margin:6px 0}
 .note{border:0;background:transparent;padding:0;margin:12px 0}
-.stock-error,.quest-error{display:block;color:var(--bad);font-size:12px;margin-top:4px}
-.quest-caption{font-size:13px}
-.wiki-quest-rewards{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
-.wiki-quest{border:0;background:transparent;padding:4px 0;min-height:40px;font-size:14px}
-.wiki-quest strong{font-size:15px}
-.wiki-quest small{font-size:12px}
-.quest-reward{background:var(--calc-bg)}
+.stock-error{display:block;color:var(--bad);font-size:12px;margin-top:4px}
 .city-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 #cityMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 #cityMetrics .metric:last-child{grid-column:auto!important}
@@ -476,8 +441,6 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
  .city-build-row>label:not(:first-child){grid-column:span 2}
  .city-build-row .city-build-cost{grid-column:span 4}
  .city-build-row .city-remove{grid-column:span 2}
- .wiki-quest-rewards{gap:6px 12px}
- .wiki-quest{width:100%;padding:4px 0;min-height:44px}
 }
 @media(max-width:379px){.city-stage-list{grid-template-columns:1fr}}
 #mayaConversion .section-title-row{justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:6px 12px}
@@ -543,27 +506,15 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 </style><style>/* Match the reference's product-heading row, amount controls and footer. */
 #productsCard .product-title-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0;max-width:100%;flex:1 1 0}
 #productsCard .production-section-title{min-width:0;flex:1}
-#wikiQuestRewards{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0;min-width:0;max-width:100%}
-#wikiQuestRewards .quest-rewards{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:0;max-width:100%;min-width:0}
-#wikiQuestRewards .quest-reward-product{color:var(--text);font-size:15px;font-weight:700}
-#wikiQuestRewards label{display:inline-flex;align-items:center;gap:4px;min-height:28px;color:var(--text);font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
-#wikiQuestRewards input{width:18px;height:18px;min-width:18px;min-height:18px;margin:0;accent-color:var(--primary)}
 #resetChoiceModal[hidden]{display:none!important}
 #cityBuildingTable:not(.composition-expanded) tr>*:nth-child(3){display:table-cell}
 @media(max-width:720px){
  #productsCard .product-title-meta{margin-left:12px;font-size:12px;flex:auto}
  #productsCard .product-title-meta .detail-summary{margin-left:0}
- #wikiQuestRewards label{min-height:36px}
  #cityBuildingTable:not(.composition-expanded) tbody tr>td:nth-child(3){display:flex}
 }
 </style><style>
-/* Whole quest rewards, arranged on the shared product heading baseline. */
 #productsCard .product-title-meta{flex:1 1 0;min-width:0}
-#wikiQuestRewards{gap:4px 16px}
-#wikiQuestRewards label.quest-bundle{display:inline-flex;align-items:center;gap:6px;white-space:normal;font-size:15px;line-height:1.5;min-width:0;max-width:100%}
-#wikiQuestRewards .quest-bundle-amounts{display:inline-flex;flex-wrap:wrap;align-items:baseline;column-gap:3px;min-width:0}
-#wikiQuestRewards .quest-bundle-amounts>span:not(.quest-bundle-divider){white-space:nowrap}
-#wikiQuestRewards .quest-bundle-divider{font-weight:400}
 #productsCard .production-section-title{flex:1;flex-wrap:nowrap}
 /* Match the reference's cell rhythm and inline help spacing. */
 #t1 th:first-child,#t2 th:first-child{width:190px}
@@ -577,8 +528,6 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 .detail-summary{line-height:1.5}
 @media(max-width:720px){
  #productsCard .product-title-meta{flex:1 1 0;min-width:0}
- #wikiQuestRewards label.quest-bundle{font-size:15px;align-items:flex-start}
- #wikiQuestRewards label.quest-bundle input{margin-top:2px;flex:none}
  .happiness-combo,.happiness-combo .happiness-input,.happiness-combo .happiness-toggle{height:48px;min-height:48px}
  .happiness-combo{grid-template-columns:minmax(0,1fr) 32px}
  .happiness-combo .happiness-toggle{width:32px}
@@ -594,7 +543,6 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 /* 2026-11-12: targeted responsive production actions and quest labels. */
 .setting-inline-note{font-size:13px;line-height:1.6;color:var(--muted);margin:2px 0 12px;word-break:keep-all}
 #productionSaveGuide{margin:4px 0 14px}
-.quest-bonus-badge{display:block;width:max-content;max-width:100%;margin:5px auto 0;font-size:11px;font-weight:700;white-space:normal;line-height:1.4}
 @media(max-width:720px){
  #productionSettings .section-title-row h2{grid-column:1/-1;grid-row:1}
  #productionSettings #photoImportBtn{grid-column:1;grid-row:2}
@@ -615,6 +563,19 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
  #cityResearch .research-mobile-list{grid-template-columns:minmax(0,1fr)}
  #cityResearch .research-mobile-node{line-height:1.5}
 }
+
+.quest-rewards{display:flex;align-items:center;gap:8px;margin:8px 0 12px}
+.quest-rewards[hidden]{display:none}
+.quest-rewards>.quest-reward-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:6px;flex:1;min-width:0}
+.quest-reward-options>label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;min-width:0;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel,#fffdf7);cursor:pointer}
+.quest-reward-options>label>input[type="checkbox"]{inline-size:18px;block-size:18px;min-inline-size:18px;min-height:18px!important;max-height:18px;margin:0;accent-color:var(--primary,var(--blue))}
+.quest-reward-options>label>span{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;min-width:0;line-height:1.35;word-break:keep-all}
+.quest-rewards label small{font-size:13px;color:var(--blue,var(--primary))}
+.quest-reward-badge[hidden]{display:none}
+.quest-reward-badge{display:block;margin-top:3px;font-size:12px;font-weight:700;color:inherit}
+.quest-rewards>.info-tip{flex-shrink:0;margin:0}
+.quest-reward-unavailable{margin:8px 0 12px;font-size:13px;color:var(--muted,var(--blue));line-height:1.5;word-break:keep-all}
+.quest-reward-unavailable[hidden]{display:none}
 </style></head>
 <body><main>
 <h1>마야 문명 시뮬레이터</h1>
@@ -682,10 +643,14 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 </div>
 <section class="card" id="productsCard">
 <div class="section-title-row">
-<div class="production-section-title"><h2>상품 <button aria-label="상품 설명" class="info-tip" data-help-label="상품" data-tip="완료한 생산 주기를 기준으로 생산량과 소비량을 계산합니다." type="button">i</button></h2><div class="product-title-meta"><span class="detail-summary" id="productDetailSummary">기본 설정 사용</span><span class="quest-reward-note"><strong>퀘스트 보상</strong> · 체크 시 불가사의 계산에 합산 (상품 입력값은 유지)</span><div aria-label="상품 퀘스트 예정 보상" class="quest-reward-options" id="wikiQuestRewards" role="group"></div></div></div>
+<div class="production-section-title"><h2>상품 <button aria-label="상품 설명" class="info-tip" data-help-label="상품" data-tip="완료한 생산 주기를 기준으로 생산량과 소비량을 계산합니다." type="button">i</button></h2><div class="product-title-meta"><span class="detail-summary" id="productDetailSummary">기본 설정 사용</span></div></div>
 <div class="detail-actions">
 <button aria-label="상품 건물 상세 설정" class="detail-open-btn" id="productDetailOpen" type="button">상세 설정</button>
 </div>
+</div>
+<div class="quest-rewards">
+ <div id="wikiQuestRewards" class="quest-reward-options" role="group" aria-label="상품 퀘스트 보상"></div>
+ <button type="button" class="info-tip" data-tip="아직 받지 않은 보상만 선택하세요. 이미 받았다면 현재 보유량에 입력하세요." data-help-label="상품 퀘스트 보상" aria-label="상품 퀘스트 보상 설명">i</button>
 </div>
 <div class="table-wrap">
 <table class="responsive-table" id="t2">
@@ -1018,8 +983,8 @@ function cumulative(lv,product){ return DATA.wonderCosts[String(lv)]?.[product]|
 function wonderNeed(product){ return Math.max(0,cumulative(wLvSet.tgt,product)-cumulative(wLvSet.cur,product)); }
 // Heroes of History Wiki, Allied Cultures → Quests, all three Maya events.
 const wikiQuestRewards={
-  sacred:{name:'Path to Sacred Power',products:{'마스크':5000,'달력돌':4000,'단검':3000}},
-  final:{name:'The Final Stretch',products:{'마스크':10000,'달력돌':8000,'단검':10000,'머리장식':3500}}
+  sacred:{title:'신성한 힘을 향한 길',products:{'마스크':5000,'달력돌':4000,'단검':3000}},
+  final:{title:'마지막 고비',products:{'마스크':10000,'달력돌':8000,'단검':10000,'머리장식':3500}}
 };
 function selectedQuestBonus(product){
   return questRewardChoices().reduce((total,choice)=>total+(choice.product===product&&settings.questRewards?.[choice.key]===true?choice.amount:0),0);
@@ -1322,12 +1287,18 @@ function resourceDetailLevelText(name){
 }
 
 function renderQuestRewards(){
-  document.getElementById('wikiQuestRewards').innerHTML=Object.entries(wikiQuestRewards).map(([phase,reward])=>{
-    const choices=questRewardChoices().filter(choice=>choice.phase===phase);
-    const checked=choices.every(choice=>settings.questRewards?.[choice.key]===true);
-    const summary=Object.entries(reward.products).map(([product,amount])=>product+' +'+fmtQty(amount));
-    return '<label class="quest-bundle"><input type="checkbox" data-quest-phase="'+phase+'" aria-label="'+summary.join(', ')+'"'+(checked?' checked':'')+'><span class="quest-bundle-amounts">'+summary.map((text,index)=>'<span>'+text+(index<summary.length-1?' ·':'')+'</span>').join('')+'</span></label>';
-  }).join('');
+  const options=document.getElementById('wikiQuestRewards');
+  if(!options.hasChildNodes()){
+    options.innerHTML=Object.entries(wikiQuestRewards).map(([phase,{title,products}])=>{
+      const amounts=Object.entries(products).map(([product,amount])=>product+' +'+fmtQty(amount)).join(' · ');
+      return '<label><input type="checkbox" data-quest-phase="'+phase+'"><span><strong>'+title+' 보상</strong><small>'+amounts+'</small></span></label>';
+    }).join('');
+  }
+  const choices=questRewardChoices();
+  for(const input of options.querySelectorAll('input')){
+    input.checked=choices.filter(choice=>choice.phase===input.dataset.questPhase)
+      .every(choice=>settings.questRewards?.[choice.key]===true);
+  }
 }
 function normalizeState(){
   settings.questRewards=normalizedQuestSelections(settings);
@@ -1469,7 +1440,7 @@ function productRow(name){
   const modeCell=detail?'<td class="calc detail-active-cell">'+productModes(name).join(' · ')+'</td>':'<td class="input-cell"><select data-k="mode">'+modeHtml+'</select></td>';
   const questBonus=selectedQuestBonus(name);
   return '<tr data-group="products" data-name="'+name+'">'+
-    '<td class="name">'+name+(detail?'<span class="detail-badge">상세</span>':'')+(questBonus>0?'<span class="detail-badge quest-bonus-badge">퀘스트 +'+fmtQty(questBonus)+'</span>':'')+'</td>'+
+    '<td class="name">'+name+(detail?'<span class="detail-badge">상세</span>':'')+(questBonus>0?'<small class="quest-reward-badge">퀘스트 +'+fmtQty(questBonus)+'</small>':'')+'</td>'+
     levelCell+modeCell+bldgCell+happinessCell+
     '<td class="input-cell">'+stepper('hours',s.hours,'기본 '+fmtHours(settings.baseH))+'</td>'+
     '<td class="input-cell">'+stockInput(s.stock)+'</td>'+
