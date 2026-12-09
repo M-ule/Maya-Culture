@@ -814,6 +814,41 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
   #panel-wonder [data-wonder-levels] .wonder-level-field label {font-size:13px;}
 }
 </style>
+<style>
+/* Keep maximum level help next to its label. */
+#goalSummary > .metric:first-child > span,
+#goalSummary > .metric:first-child > span > .term-wrap {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+#goalSummary > .metric:first-child .info-tip {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  width:var(--goal-help-size)!important;
+  height:var(--goal-help-size)!important;
+  min-width:var(--goal-help-size)!important;
+  min-height:var(--goal-help-size)!important;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:0;
+  border-radius:50%;
+  vertical-align:middle;
+  font-size:12px!important;
+  line-height:1;
+  --goal-help-size:18px;
+}
+@media(min-width:721px) {
+  #goalSummary {grid-template-columns:minmax(192px,1fr) minmax(0,3fr);}
+}
+@media(max-width:720px) {
+  #goalSummary > .metric:first-child .info-tip {--goal-help-size:22px;}
+}
+</style>
 </head>
 <body><main>
 <h1>마야 문명 시뮬레이터</h1>
