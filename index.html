@@ -739,6 +739,81 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
   #panel-prod [data-prod-card] :is(.detail-open,.detail-open-btn,.section-actions > button,#resourceDetailOpen,#productDetailOpen) {min-width:76px;font-size:12px;}
 }
 </style>
+<style>
+/* Match the China wonder controls across the civilization simulators. */
+#panel-wonder [data-wonder-levels] {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px 24px;
+  margin-bottom:16px;
+}
+#panel-wonder [data-wonder-levels] .wonder-level-field {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+#panel-wonder [data-wonder-levels] .wonder-level-field label {
+  width:auto;
+  margin:0;
+  font-size:16px;
+  font-weight:600;
+  line-height:1.5;
+  white-space:nowrap;
+}
+#panel-wonder [data-wonder-levels] .wonder-level-field > :is(.number-step,.step-wrap) {
+  width:120px;
+  min-height:40px;
+  height:40px;
+}
+#panel-wonder [data-wonder-levels] .wonder-level-field > :is(.number-step,.step-wrap) input {
+  width:0;
+  flex:1 1 0;
+  min-width:0;
+  min-height:0;
+  height:100%;
+}
+#panel-wonder .wonder-level-field :is(.number-arrows,.step-controls) {
+  width:28px;
+  flex-basis:28px;
+}
+#panel-wonder [data-wonder-levels] #wonderContext {min-height:46px;padding:10px 14px;gap:16px;}
+#panel-wonder #wonderView {min-height:40px;height:40px;padding:8px 12px;font-size:16px;line-height:1.35;}
+@media(max-width:720px){
+  #panel-wonder [data-wonder-levels] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    margin-bottom:14px;
+  }
+  #panel-wonder [data-wonder-levels] .wonder-level-field {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(104px,42%);
+    gap:8px;
+    width:100%;
+  }
+  #panel-wonder [data-wonder-levels] .wonder-level-field label {font-size:14px;}
+  #panel-wonder [data-wonder-levels] .wonder-level-field > :is(.number-step,.step-wrap) {
+    width:100%;
+    max-width:none;
+    height:48px;
+    min-height:48px;
+  }
+  #panel-wonder .wonder-level-field :is(.number-arrows,.step-controls) {
+    width:38px;
+    flex-basis:38px;
+  }
+  #panel-wonder [data-wonder-levels] #wonderContext {grid-column:1/-1;min-height:42px;gap:12px;}
+  #panel-wonder #wonderView {height:44px;min-height:44px;padding:8px;font-size:14px;}
+}
+@media(max-width:359px){
+  #panel-wonder [data-wonder-levels] .wonder-level-field {
+    grid-template-columns:minmax(0,1fr) minmax(92px,40%);
+  }
+  #panel-wonder [data-wonder-levels] .wonder-level-field label {font-size:13px;}
+}
+</style>
 </head>
 <body><main>
 <h1>마야 문명 시뮬레이터</h1>
@@ -854,9 +929,9 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 <nav aria-label="영역 바로가기" class="mobile-section-nav"><a href="#mayaGoal">목표 현황</a><a href="#mayaSleep">수면</a><a href="#mayaPower">생산력</a><a href="#mayaConversion">환산표</a></nav>
 <section class="card" id="mayaWonderSettings">
 <div class="section-title-row"><h2>불가사의 목표 <button aria-label="불가사의 목표 설명" class="info-tip" data-help-label="불가사의 목표" data-tip="현재 레벨 다음부터 목표 레벨까지 필요한 상품량을 계산합니다." data-wonder-help="불가사의 목표" type="button">i</button></h2><div class="title-actions"><button aria-controls="tw ts ta" aria-expanded="false" class="convert-toggle" id="wonderView" type="button">상세 보기 ▼</button></div></div>
-<div class="settings wonder-settings">
-<label for="curLv">현재 레벨</label><div class="step-wrap settings-step"><input aria-label="현재 레벨" class="step-one" id="curLv" max="50" min="0" step="1" type="number"/><div class="step-controls"><button aria-label="현재 레벨 늘리기" class="step-btn" data-delta="1" type="button">▲</button><button aria-label="현재 레벨 줄이기" class="step-btn" data-delta="-1" type="button">▼</button></div></div>
-<label for="tgtLv">목표 레벨</label><div class="step-wrap settings-step"><input aria-label="목표 레벨" class="step-one" id="tgtLv" max="50" min="0" step="1" type="number"/><div class="step-controls"><button aria-label="목표 레벨 늘리기" class="step-btn" data-delta="1" type="button">▲</button><button aria-label="목표 레벨 줄이기" class="step-btn" data-delta="-1" type="button">▼</button></div></div>
+<div class="settings wonder-settings" data-wonder-levels>
+<div class="wonder-level-field"><label for="curLv">현재 레벨</label><div class="step-wrap settings-step"><input aria-label="현재 레벨" class="step-one" id="curLv" max="50" min="0" step="1" type="number"/><div class="step-controls"><button aria-label="현재 레벨 늘리기" class="step-btn" data-delta="1" type="button">▲</button><button aria-label="현재 레벨 줄이기" class="step-btn" data-delta="-1" type="button">▼</button></div></div></div>
+<div class="wonder-level-field"><label for="tgtLv">목표 레벨</label><div class="step-wrap settings-step"><input aria-label="목표 레벨" class="step-one" id="tgtLv" max="50" min="0" step="1" type="number"/><div class="step-controls"><button aria-label="목표 레벨 늘리기" class="step-btn" data-delta="1" type="button">▲</button><button aria-label="목표 레벨 줄이기" class="step-btn" data-delta="-1" type="button">▼</button></div></div></div>
 <span aria-live="polite" class="wonder-context" id="wonderContext">
 <span>불가사의</span><span class="wonder-context-value" id="wonderContextName"></span><span>보너스</span><span class="wonder-context-value" id="wonderContextLevel"></span>
 </span>
@@ -896,7 +971,7 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
 <div class="table-wrap"><table class="responsive-table" id="ta"><thead><tr><th data-label="생산 항목">생산 항목</th><th data-label="생산력 차이">생산력 차이 <button aria-label="생산력 차이 설명" class="info-tip" data-help-label="생산력 차이" data-tip="현재 생산력 − 필요 생산력입니다. 음수이면 생산력이 부족합니다." type="button">i</button></th><th data-label="현재 생산력">현재 생산력 <button aria-label="현재 생산력 설명" class="info-tip" data-help-label="현재 생산력" data-tip="설정한 시간 동안의 생산량을 기준 생산력으로 환산한 값입니다." type="button">i</button></th><th data-label="필요 생산력">필요 생산력 <button aria-label="필요 생산력 설명" class="info-tip" data-help-label="필요 생산력" data-tip="보유량을 반영해, 목표 달성에 추가로 필요한 생산력입니다." type="button">i</button></th></tr></thead><tbody></tbody></table></div>
 </section>
 <section class="card" id="mayaConversion">
-<div class="section-title-row"><h2>생산력 환산표 <button aria-label="생산력 환산표 설명" class="info-tip" data-help-label="생산력 환산표" data-tip="Lv6 건물 1채의 생산력을 100으로 비교합니다. 상품은 30분 생산을 기준으로 하며, 행복도는 100%로 맞춥니다." data-wonder-help="생산력 환산표" type="button">i</button></h2><p class="setting-inline-note conversion-mode-note">현재 설정한 생산 방식만 표시합니다. 다른 방식은 생산 계산기의 생산 방식을 변경해 비교할 수 있습니다.</p></div>
+<div class="section-title-row"><h2>생산력 환산표 <button aria-label="생산력 환산표 설명" class="info-tip" data-help-label="생산력 환산표" data-tip="Lv6 건물 1채의 생산력을 100으로 비교합니다. 상품은 30분 생산을 기준으로 하며, 행복도는 100%로 맞춥니다. 현재 설정한 생산 방식만 표시합니다. 다른 방식은 생산 계산기의 생산 방식을 변경해 비교할 수 있습니다." data-wonder-help="생산력 환산표" type="button">i</button></h2></div>
 <div aria-label="레벨별 생산력 환산표" class="table-wrap conversion-scroll" role="region" tabindex="0"><table id="tc"><colgroup><col class="conversion-name"/><col class="conversion-mode"/><col span="6"/></colgroup><thead><tr><th data-label="생산 항목">생산 항목</th><th data-label="생산 방식">생산 방식</th><th data-label="Lv1">Lv1</th><th data-label="Lv2">Lv2</th><th data-label="Lv3">Lv3</th><th data-label="Lv4">Lv4</th><th data-label="Lv5">Lv5</th><th data-label="Lv6">Lv6</th></tr></thead><tbody></tbody></table></div>
 </section>
 </div>
