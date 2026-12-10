@@ -977,7 +977,13 @@ body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > :is(.n
 }
 
 </style>
-</head>
+<style id="maya-hourly-resource-20261210">
+#panel-prod #t1 :is(th,td):nth-child(n+3):nth-child(-n+5){display:none!important}
+#panel-prod #t1 input[data-k="hourlyRate"]{width:100%;min-width:0;text-align:center}
+#panel-prod #t1 .maya-resource-detail{white-space:normal;max-width:100%;font-size:14px}
+@media(min-width:1101px){#panel-prod #t1{min-width:0!important}#panel-prod #t1 th:nth-child(2){width:auto!important}}
+@media(max-width:1100px){#panel-prod #t1 input[data-k="hourlyRate"]{min-height:44px}}
+</style></head>
 <body><main>
 <h1>마야 문명 시뮬레이터</h1>
 <div class="legend">
@@ -1323,6 +1329,10 @@ function bindProductionRows(){
   });
 }
 function renderTables(keepControls){
+  const header=document.querySelector('#t1 thead th:nth-child(2)');
+  const label=resourceOrder.some(resourceDetailEnabled)?'생산 설정':'시간당 생산량';
+  if(header.dataset.label!==label){header.dataset.label=label;header.innerHTML=label+' <button type="button" class="info-tip" aria-label="'+label+' 설명" data-tip="게임에 표시되는 실제 시간당 생산량을 입력하세요. 건물별 계산은 상세 설정에서 사용합니다.">i</button>';}
+
   for(const [id,html] of [['t1',resourceOrder.map(resourceRow).join('')],['t2',productOrder.map(productRow).join('')]]){
     const body=document.querySelector('#'+id+' tbody');
     if(!keepControls){
@@ -1753,6 +1763,7 @@ function normalizeState(){
   wLvSet.cur=clamp(parseInt(wLvSet.cur)||0,0,50);
   wLvSet.tgt=clamp(parseInt(wLvSet.tgt)||0,0,50);
   if(wLvSet.tgt<wLvSet.cur) wLvSet.tgt=wLvSet.cur;
+  resourceOrder.forEach(name=>{const s=state.resources[name];s.hourlyRate=s.hourlyRate==null?resourceRate(name,{lv:s.lv,count:s.bldgs,happiness:s.happiness}):s.hourlyRate===''?'':Math.max(0,num(s.hourlyRate,0));});
   normalizeProductDetails();
   normalizeResourceDetails();
 }
@@ -1806,6 +1817,7 @@ function resourceRate(name,row){
   return (p.out/p.hours+happinessBonusPerHour(name,row.lv,row.happiness))*row.count*(1+(bonusRates()[name]||0));
 }
 function resourceOutputForHours(name,limit=Infinity){
+  if(!resourceDetailEnabled(name))return Math.max(0,num(state.resources[name].hourlyRate,0))*Math.min(limit,effectiveHours('resources',name));
   return productionConfigs('resources',name).reduce((sum,row)=>
     sum+resourceRate(name,row)*Math.min(limit,configHours('resources',name,row)),0);
 }
@@ -1831,7 +1843,7 @@ function resourceConsumption(resource){
 function resourceRequiredHours(name,consumption){
   const shortfall=Math.max(0,consumption-plannedResourceStock(name));
   if(shortfall===0) return 0;
-  const perHour=productionConfigs('resources',name).reduce((sum,row)=>sum+(row.hours===0?0:resourceRate(name,row)),0);
+  const perHour=resourceDetailEnabled(name)?productionConfigs('resources',name).reduce((sum,row)=>sum+(row.hours===0?0:resourceRate(name,row)),0):Math.max(0,num(state.resources[name].hourlyRate,0));
   return perHour>0?shortfall/perHour:null;
 }
 
@@ -1839,13 +1851,13 @@ function resourceRow(name){
   const s=state.resources[name],prod=resourceOutput(name),cons=resourceConsumption(name),remain=plannedResourceStock(name)+prod-cons,time=resourceRequiredHours(name,cons),detail=resourceDetailEnabled(name);
   const bonus=resourceQuestTotals(settings.questRewards)[name]||0;
   const badge=bonus?'<small class="quest-reward-badge">퀘스트 +'+fmtQty(bonus)+'</small>':'';
-  const levelCell=detail?'<td class="calc detail-active-cell">'+resourceDetailLevelText(name)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';
+  const levelCell=detail?'<td class="calc detail-active-cell"><button type="button" class="detail-badge maya-resource-detail" data-resource-name="'+name+'">상세 설정 적용</button></td>':'<td class="input-cell"><input type="number" data-k="hourlyRate" min="0" step="any" inputmode="decimal" placeholder="0" value="'+(s.hourlyRate??'')+'"></td>';
   const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtBldg(resourceActualBuildings(name))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';
   const happinessCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+happinessInput('happiness',s.happiness)+'</td>';
   return '<tr data-group="resources" data-name="'+name+'">'+
     '<td class="name">'+name+(detail?'<span class="detail-badge">상세</span>':'')+badge+'</td>'+
-    levelCell+'<td class="fixed-input">연속</td>'+bldgCell+happinessCell+
-    '<td class="input-cell">'+stepper('hours',s.hours,'기본 '+fmtHours(settings.baseH))+'</td>'+
+    levelCell+'<td></td><td></td><td></td>'+
+    (detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본 '+fmtHours(settings.baseH))+'</td>')+
     '<td class="input-cell">'+stockInput(s.stock)+'</td>'+
     '<td class="num calc '+remainClass(remain)+'">'+fmtQty(remain)+'</td>'+
     '<td class="num calc">'+fmtQty(prod)+'</td>'+
@@ -1883,6 +1895,7 @@ function commitRow(el,group,name){
     s.mode=v;
     if(group==='products') normalizeDetailProduct(name);
   }else if(k==='bldgs') s.bldgs=Math.max(0,num(v,0));
+  else if(k==='hourlyRate') s.hourlyRate=v===''?'':Math.max(0,num(v,0));
   else if(k==='happiness') s.happiness=normalizedHappiness(v,100);
   else if(k==='stock'){
     const stock=el.dataset.edited!=='true'&&v===fmtQty(s.stock)?s.stock:parseStock(v);
@@ -2045,6 +2058,7 @@ function renderAll(keepControls=false){
 
 /* 자원 상세 설정 이벤트 */
 document.getElementById('resourceDetailOpen')?.addEventListener('click',()=>openResourceDetailModal());
+document.getElementById('t1').addEventListener('click',e=>{const b=e.target.closest('.maya-resource-detail');if(b)openResourceDetailModal(b.dataset.resourceName);});
 document.getElementById('resourceDetailModal')?.addEventListener('click',e=>{
   if(e.target.closest('[data-resource-detail-close]')){ closeResourceDetailModal(); return; }
   const tab=e.target.closest('[data-resource-detail-name]');
