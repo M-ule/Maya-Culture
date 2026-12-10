@@ -1079,6 +1079,103 @@ body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > :is(.n
   }
 }
 </style>
+<style id="shared-context-and-help">
+#panel-wonder #wonderContext.wonder-context {
+  display:inline-flex;
+  box-sizing:border-box;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:6px 16px;
+  width:auto;
+  max-width:100%;
+  min-height:46px;
+  padding:10px 14px;
+  border:1px solid #cdbb91;
+  border-radius:5px;
+  background:#faf5e8;
+  color:#6b552f;
+  vertical-align:middle;
+}
+#panel-wonder #wonderContext > .wonder-context-pair {
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  min-width:0;
+  gap:2px 16px;
+  white-space:normal;
+  font-size:13px;
+  font-weight:600;
+  color:#75674d;
+}
+#panel-wonder #wonderContext .wonder-context-pair > strong {
+  color:#6b552f;
+  font-size:16px;
+  font-weight:700;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value),
+#goalSummary > .metric:first-child .info-tip[data-tip]:not(.unavailable-value) {
+  --shared-info-size:17px;
+  display:inline-flex;
+  position:relative;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  vertical-align:middle;
+  width:var(--shared-info-size)!important;
+  min-width:var(--shared-info-size)!important;
+  max-width:var(--shared-info-size)!important;
+  height:var(--shared-info-size)!important;
+  min-height:var(--shared-info-size)!important;
+  max-height:var(--shared-info-size)!important;
+  flex:0 0 var(--shared-info-size)!important;
+  padding:0!important;
+  border:1px solid #9fb0ba!important;
+  border-radius:50%;
+  background:#f7fafc!important;
+  color:#17324f!important;
+  font-family:Arial,'Malgun Gothic',sans-serif;
+  font-size:11px!important;
+  font-weight:800;
+  line-height:1;
+  text-align:center;
+  text-decoration:none;
+  box-shadow:none;
+  cursor:help;
+}
+body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value):is(:hover,:focus),
+#goalSummary > .metric:first-child .info-tip[data-tip]:not(.unavailable-value):is(:hover,:focus) {
+  border-color:#17324f!important;
+  background:#17324f!important;
+  color:#fff!important;
+}
+body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value):focus-visible {
+  outline:2px solid #9fb0ba;
+  outline-offset:2px;
+}
+@media(max-width:720px) {
+  #panel-wonder #wonderContext.wonder-context {
+    width:100%;
+    min-height:42px;
+    justify-content:center;
+    gap:6px 12px;
+  }
+  #panel-wonder #wonderContext > .wonder-context-pair {gap:2px 8px;}
+  body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value),
+  #goalSummary > .metric:first-child .info-tip[data-tip]:not(.unavailable-value) {
+    --shared-info-size:22px;
+    font-size:12px!important;
+    cursor:pointer;
+  }
+  body :is(main,dialog) .info-tip[data-tip]:not(.unavailable-value)::after {
+    content:"";
+    position:absolute;
+    inset:-5px;
+  }
+}
+</style>
 </head>
 <body><main>
 <h1>마야 문명 시뮬레이터</h1>
@@ -1198,7 +1295,7 @@ body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > :is(.n
 <div class="wonder-level-field"><label for="curLv">현재 레벨</label><div class="step-wrap settings-step"><input aria-label="현재 레벨" class="step-one" id="curLv" max="50" min="0" step="1" type="number"/><div class="step-controls"><button aria-label="현재 레벨 늘리기" class="step-btn" data-delta="1" type="button">▲</button><button aria-label="현재 레벨 줄이기" class="step-btn" data-delta="-1" type="button">▼</button></div></div></div>
 <div class="wonder-level-field"><label for="tgtLv">목표 레벨</label><div class="step-wrap settings-step"><input aria-label="목표 레벨" class="step-one" id="tgtLv" max="50" min="0" step="1" type="number"/><div class="step-controls"><button aria-label="목표 레벨 늘리기" class="step-btn" data-delta="1" type="button">▲</button><button aria-label="목표 레벨 줄이기" class="step-btn" data-delta="-1" type="button">▼</button></div></div></div>
 <span aria-live="polite" class="wonder-context" id="wonderContext">
-<span>불가사의</span><span class="wonder-context-value" id="wonderContextName"></span><span>보너스</span><span class="wonder-context-value" id="wonderContextLevel"></span>
+<span class="wonder-context-pair"><span>불가사의</span><strong id="wonderContextName"></strong></span><span class="wonder-context-pair"><span>보너스</span><strong id="wonderContextLevel"></strong></span>
 </span>
 </div>
 <div class="summary" id="goalSummary" role="status">
