@@ -995,7 +995,69 @@ body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > :is(.n
 #photoImportDialog .photo-files{grid-template-columns:minmax(0,1fr)}
 #photoImportDialog #photoFiles{width:100%;max-width:100%;min-height:48px}
 @media(max-width:720px){#photoImportDialog{padding:12px}#photoImportDialog .photo-review-actions button{flex:1;min-height:44px}#photoImportDialog .photo-table :is(td,th):first-child{width:48px}#photoImportDialog .photo-table :is(td,th){padding:6px 4px;font-size:13px}#photoImportDialog .photo-table input:not([type=checkbox]){min-width:0;width:100%;font-size:16px}}
-</style></head>
+</style><style id="mobile-ux-baseline-20261210">
+/* Mobile interaction baseline: photo review follows Egypt; civilization colors stay local. */
+@media(max-width:720px){
+ #photoImportDialog{box-sizing:border-box;width:calc(100% - 16px);max-width:560px;max-height:calc(100dvh - 20px);padding:12px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+ #photoImportDialog .modalhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+ #photoImportDialog .modalhead h2{font-size:18px;line-height:1.45;min-width:0;overflow-wrap:anywhere;padding:8px 10px;margin:0}
+ #photoImportClose{min-height:44px;flex:none}
+ #photoImportDialog .photo-description{font-size:13px;line-height:1.65;overflow-wrap:anywhere;word-break:keep-all}
+ #photoImportDialog .photo-files{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0}
+ #photoImportDialog .photo-file{min-width:0}
+ #photoImportDialog #photoFiles{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:48px;font-size:14px}
+ #photoImportDialog .photo-scan-actions,#photoImportDialog #photoReviewActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+ #photoImportDialog #photoReviewActions{position:sticky;top:0;z-index:5;background:var(--panel,#fff);padding:8px 0;border-bottom:1px solid var(--line,#ddd)}
+ #photoImportDialog #photoReviewActions[hidden]{display:none!important}
+ #photoImportDialog :is(#photoScan,#photoReset,#photoCheckAll,#photoApply){width:100%;min-width:0;min-height:44px;margin:0;white-space:normal;font-size:14px;line-height:1.35}
+ #photoImportDialog #photoApply:not(:disabled){background:var(--primary,var(--blue,#65542f));border-color:var(--primary,var(--blue,#65542f));color:white}
+ #photoImportDialog :is(#photoStatus,#photoApplyStatus){grid-column:1/-1;min-width:0;max-width:100%;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+ #photoImportDialog .photo-review{max-height:none;overflow:visible;min-width:0}
+ #photoImportDialog .photo-table,#photoImportDialog .photo-table tbody{display:block;width:100%;min-width:0!important;max-width:100%;margin:0}
+ #photoImportDialog .photo-table thead{display:none}
+ #photoImportDialog .photo-table tbody tr{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 8px;width:100%;box-sizing:border-box;margin:8px 0;padding:8px;border:1px solid var(--line,#ddd);border-radius:6px}
+ #photoImportDialog .photo-table tbody td{display:block;box-sizing:border-box;width:auto!important;max-width:none!important;min-width:0;height:auto;min-height:0;border:0;padding:0;text-align:left;background:transparent;box-shadow:none;white-space:normal;overflow-wrap:anywhere}
+ #photoImportDialog .photo-table tbody td:first-child{grid-column:1;grid-row:1 / span 2;align-self:start;padding:0}
+ #photoImportDialog .photo-table tbody td:nth-child(2){grid-column:2;font-size:14px;line-height:1.5;font-weight:700}
+ #photoImportDialog .photo-table tbody td:nth-child(3){grid-column:2;font-size:14px}
+ #photoImportDialog .photo-table tbody td::before{content:none!important;display:none!important}
+ #photoImportDialog .photo-table td:first-child label{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0}
+ #photoImportDialog .photo-table input[type=checkbox]{width:24px;min-width:24px;height:24px;min-height:24px;margin:10px}
+ #photoImportDialog .photo-table td:first-child label input[type=checkbox]{margin:0}
+ #photoImportDialog .photo-table input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;font-size:16px}
+ #photoImportDialog .photo-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+ #photoImportDialog .photo-readings>div:only-child{grid-column:1/-1}
+ #photoImportDialog .photo-readings>div{min-width:0}
+ #photoImportDialog .photo-building-field{max-width:100%;min-width:0}
+ #photoImportDialog .photo-table .photo-building-field input[data-kind=level]{width:3em}
+ #photoImportDialog .photo-table .photo-building-field input:not([data-kind=level]){width:5em;max-width:100%}
+ #photoImportDialog .photo-preview{display:block;width:auto;max-width:100%;max-height:120px;height:auto;object-fit:contain;margin:6px auto}
+ #photoImportDialog .photo-candidates{display:flex;flex-wrap:wrap;flex-direction:row;gap:6px;margin:6px 0}
+ #photoImportDialog .photo-candidates button{flex:1 1 auto;min-width:44px;min-height:44px;font-size:14px;margin:0;padding:6px;overflow-wrap:anywhere}
+ #photoImportDialog .photo-candidates button[aria-pressed=true]{background:var(--primary,var(--blue,#65542f));border-color:var(--primary,var(--blue,#65542f));color:white}
+ main .mobile-section-nav a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+ main .panel :is(.sectionbar,.section-title-row,.production-section-title){min-width:0}
+ main .panel :is(.sectionbar,.section-title-row,.production-section-title) h2{min-width:0;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+ main .panel :is(.sectionbar,.section-title-row) :is(.settings-actions,.title-actions){min-width:0;flex-wrap:wrap}
+ main .panel :is(.sectionbar,.section-title-row) button:not(.info-tip){min-height:44px;max-width:100%;white-space:normal}
+ main .panel :is(input[type=number],input[type=text],select):not([type=checkbox]){font-size:16px}
+ main .panel input[data-k=hourlyRate]{width:100%;max-width:100%;min-width:0;min-height:44px}
+ main .panel .detail-badge:is(button){min-height:44px;white-space:normal;overflow-wrap:anywhere}
+ .detail-sheet{box-sizing:border-box;max-height:calc(100dvh - 16px);max-width:100%;overflow-y:auto;overscroll-behavior:contain}
+ .detail-sheet :is(input,select):not([type=checkbox]){font-size:16px;min-width:0;max-width:100%}
+ .detail-sheet :is(.detail-field,.detail-row,.detail-footer){min-width:0}
+ .detail-sheet .detail-footer button{min-height:44px}
+ main .panel .summary .metric{min-width:0;overflow-wrap:anywhere}
+ main .panel .summary .metric strong{overflow-wrap:anywhere}
+}
+@media(max-width:359px){
+ #photoImportDialog .photo-table tbody tr{grid-template-columns:36px minmax(0,1fr);gap:6px;padding:6px}
+ #photoImportDialog .photo-table td:first-child label{width:36px}
+ #photoImportDialog .photo-table input[type=checkbox]{margin:6px}
+ #photoImportDialog .photo-readings{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
 <body><main>
 <h1>마야 문명 시뮬레이터</h1>
 <div class="legend">
