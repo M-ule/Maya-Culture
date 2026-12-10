@@ -7,11 +7,11 @@ const RESOURCE_QUEST_CURRENCY = "카카오";
 
 // Completion requirements paraphrased from https://heroesofhistory.wiki/allied-cultures#quests
 const QUEST_CONDITIONS = {
-  "raw-7-3": "Lv.3 새장 2개 보유 및 ‘머리장식 제작’ 연구 완료.",
+  "raw-7-3": "Lv.3 새장 2개를 보유하고 ‘머리장식 제작’ 연구를 완료하세요.",
   "raw-7-4": "Lv.3 머리장식 작업장 1개 또는 Lv.4 호화 작업장 1개 보유.",
-  "raw-7-5": "마야 기술 23개 연구 완료 및 Lv.4 건물 8개 보유.",
-  "sacred": "전체 8단계 완료. 마지막 단계는 마야 기술 18개 연구 완료 및 행복도 기준을 충족한 건물 10개 보유. 위키는 이 기준을 아이콘으로만 표시합니다.",
-  "final": "전체 9단계 완료. 마지막 단계는 마야 기술 44개 연구 완료 및 Lv.6 건물 20개 보유.",
+  "raw-7-5": "마야 기술 23개를 연구하고 Lv.4 건물 8개를 보유하세요.",
+  "sacred": "전체 8단계를 완료하세요. 마지막 단계에서는 마야 기술 18개를 연구하고 지정된 행복도 이상인 건물 10개를 보유해야 합니다. 행복도 수치는 위키에 표시되지 않습니다.",
+  "final": "전체 9단계를 완료하세요. 마지막 단계에서는 마야 기술 44개를 연구하고 Lv.6 건물 20개를 보유해야 합니다.",
 };
 
 function questRewardOption(id, title, amounts, checkboxMarkup) {
