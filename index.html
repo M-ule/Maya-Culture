@@ -1059,6 +1059,27 @@ body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > :is(.n
  #photoImportDialog .photo-readings{grid-template-columns:minmax(0,1fr)}
 }
 </style>
+<style>
+#panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] button[data-setting-action="save"] {
+  box-sizing:border-box;
+  height:44px;
+  min-height:44px;
+  padding:8px 12px;
+  border-radius:8px;
+  font-size:14px;
+  line-height:1.35;
+}
+@media(max-width:720px) {
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] button[data-setting-action="save"] {
+    grid-area:2/1;
+    width:100%;
+    min-width:0;
+    padding:7px;
+    font-size:13px;
+    white-space:normal;
+  }
+}
+</style>
 </head>
 <body><main>
 <h1>마야 문명 시뮬레이터</h1>
@@ -1075,8 +1096,8 @@ body main .panel :is(.number-step,.step-wrap):has(> :is(#curLv,#tgtLv)) > :is(.n
 <section class="card" id="productionSettings" data-prod-settings>
 <div class="section-title-row"><h2>생산 설정 <button aria-label="생산 설정 설명" class="info-tip" data-help-label="생산 설정" data-tip="건물 구성과 운영 시간으로 생산량을 계산합니다. 원료·일꾼 부족에 따른 생산 중단은 자동 반영하지 않습니다." type="button">i</button></h2><div class="title-actions">
 <button class="convert-toggle" id="photoImportBtn" data-setting-action="photo" type="button">사진으로 입력</button>
-<button class="convert-toggle" id="saveProduction" data-setting-action="save" type="button" title="자동 저장과 별도로 복원할 기준값을 보관합니다.">기준값 저장</button>
-<button class="convert-toggle" disabled="" id="restoreProduction" data-setting-action="restore" type="button" title="별도로 저장해 둔 생산 기준값을 복원합니다.">기준값 불러오기</button>
+<button class="convert-toggle" id="saveProduction" data-setting-action="save" type="button" title="자동 저장과 별도로 생산 입력값을 보관합니다.">생산 입력값 저장</button>
+<button class="convert-toggle" disabled="" id="restoreProduction" data-setting-action="restore" type="button" title="별도로 저장해 둔 생산 입력값을 복원합니다.">저장값 불러오기</button>
 <button class="reset-btn" id="resetBtn" data-setting-action="reset" type="button">초기화</button>
 <button aria-controls="t1 t2" aria-expanded="false" class="convert-toggle" id="productionView" data-setting-action="view" type="button">상세 보기 ▼</button></div></div>
 <div class="settings">
@@ -2218,13 +2239,13 @@ document.getElementById('saveProduction').addEventListener('click',()=>{
   try{
     localStorage.setItem(DEFAULT_STORAGE_KEY,JSON.stringify(productionSnapshot()));
     document.getElementById('restoreProduction').disabled=false;
-    reportProductionStatus('기준값 저장 완료');
+    reportProductionStatus('생산 입력값 저장 완료');
   }catch(e){ reportProductionStatus('저장 실패'); }
 });
 document.getElementById('restoreProduction').addEventListener('click',()=>{
   try{
     const saved=JSON.parse(localStorage.getItem(DEFAULT_STORAGE_KEY)||'null');
-    if(saved) restoreProduction(saved,'기준값 불러오기 완료');
+    if(saved) restoreProduction(saved,'저장값 불러오기 완료');
   }catch(e){ reportProductionStatus('불러오기 실패'); }
 });
 document.getElementById('resetBtn').addEventListener('click',openResetChoiceModal);
