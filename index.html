@@ -880,6 +880,76 @@ body{font-family:var(--font);font-size:16px;color:var(--text);background:var(--p
   #panel-prod .happiness-combo .happiness-toggle {width:44px;}
 }
 </style>
+<style id="china-ui-parity-20261210">
+/* China-Culture visual measurement parity, 2026-12-10.
+   Keep the civilization's own accent, background, functionality, and data. */
+:root {
+  --ui-parity-accent:var(--blue,var(--primary,#235c86));
+  --ui-parity-line:var(--line,#ccd1d0);
+  --ui-parity-soft:var(--soft,color-mix(in srgb,var(--ui-parity-accent) 9%,white));
+  --ui-parity-input:var(--input-bg,var(--input,#fff4bf));
+  --ui-parity-input-border:var(--input-border,#d7bd64);
+}
+html,body{font-family:Arial,'Malgun Gothic',sans-serif;font-size:16px}
+body main{max-width:1440px;margin-left:auto;margin-right:auto;padding:24px}
+body main>h1{font-size:25px;font-weight:700;line-height:1.25;margin:0 0 12px}
+body main>.legend{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin:0 0 16px;font-size:14px;font-weight:400;line-height:1.5}
+body main>.legend .legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+body main>.legend .legend-box{display:inline-block;box-sizing:border-box;flex:0 0 13px;width:13px;height:13px;border:1px solid var(--ui-parity-input-border);border-radius:2px;background:var(--ui-parity-input)}
+body main>.tabs{display:flex;gap:6px;margin:16px 0}
+body main>.tabs>button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.35;padding:12px 22px;border-radius:6px 6px 0 0;box-sizing:border-box}
+body main .panel .card{box-sizing:border-box;border-radius:8px;margin:14px 0;padding:18px;min-width:0;scroll-margin-top:70px}
+body main .panel h2{font-family:inherit;font-size:21px;line-height:1.45;font-weight:800;margin:0;padding:10px 15px;border-left:5px solid var(--ui-parity-accent);border-radius:3px;background:var(--ui-parity-soft);color:var(--ui-parity-accent)}
+body main .panel :is(.sectionbar,.section-title-row){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+body main .panel .info-tip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;vertical-align:middle;width:18px;height:18px;min-width:18px;min-height:18px;max-height:18px;flex:0 0 18px;margin-left:5px;padding:0;border-radius:50%;font-family:inherit;font-size:11px;font-weight:700;line-height:1}
+body main .panel :is(input[type=number],input[type=text],select){font-family:inherit;font-size:16px;box-sizing:border-box;min-height:40px}
+body main .panel input[type=number]{appearance:textfield;-moz-appearance:textfield}
+body main .panel input[type=number]::-webkit-inner-spin-button,
+body main .panel input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+body main .panel .wonder-level-field,
+body main .panel .ui-standard-level-field{display:inline-flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:10px;min-width:0;font-size:16px;font-weight:600;line-height:1.5}
+body main .panel :is(.wonder-level-field,.ui-standard-level-field)>label{font-size:16px;font-weight:600;line-height:1.5;white-space:nowrap}
+body main .panel label.ui-standard-level-field{white-space:nowrap}
+body main .panel .wonder-level-field>.step-wrap,
+body main .panel .ui-standard-level-step{display:flex;align-items:stretch;box-sizing:border-box;width:120px;max-width:120px;min-width:0;flex:0 0 120px;height:40px;min-height:40px;overflow:hidden;background:var(--ui-parity-input);border:1px solid var(--ui-parity-input-border);border-radius:5px}
+body main .panel .ui-standard-level-step>input{display:block;width:100%;height:100%;min-height:0;min-width:0;flex:1 1 auto;margin:0;padding:6px;border:0;border-radius:0;background:transparent;text-align:center;font-size:16px;font-weight:600;color:#171717}
+body main .panel .ui-standard-level-step:focus-within{outline:3px solid #d99035;outline-offset:2px}
+body main .panel .ui-standard-level-step>input:focus-visible{outline:none}
+body main .panel .wonder-level-field>.step-wrap .step-controls,
+body main .panel .ui-standard-step-controls{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;justify-content:stretch;width:28px;flex:0 0 28px;border-left:1px solid var(--ui-parity-input-border)}
+body main .panel .ui-standard-step-btn,
+body main .panel .wonder-level-field>.step-wrap .step-btn{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:0;height:50%;flex:1 1 50%;padding:0;border:0;border-radius:0;background:#f0e5b5;color:#6b5837;font:normal 11px/1 Arial,sans-serif;cursor:pointer}
+body main .panel .ui-standard-step-btn+.ui-standard-step-btn{border-top:1px solid var(--ui-parity-input-border)}
+body main .panel .ui-standard-step-btn:hover{background:#decc85}
+body main .panel .ui-standard-step-btn:focus-visible{outline:2px solid #d99035;outline-offset:-2px}
+body main .panel .summary .metric{box-sizing:border-box;min-width:0;border-radius:6px;padding:12px 16px;min-height:90px}
+body main .panel .summary .metric>span{font-size:14px;font-weight:400;line-height:1.5;margin-bottom:7px}
+body main .panel .summary .metric strong{font-size:20px;line-height:1.5;font-weight:700}
+@media(min-width:721px){
+ body main .panel :is(#t1,#t2,#t3,#tw,#ts,#ta,#tGoal,#tSleep,#tPower,#tConvert) :is(th,td){height:64px;padding:9px 10px;line-height:1.4}
+ body main .panel :is(#t1,#t2,#t3) th:first-child{width:170px}
+ body main .panel :is(#t1,#t2,#t3) th:nth-child(3){width:125px}
+ body main .panel :is(#t1,#t2,#t3) th:nth-child(5){width:128px}
+}
+@media(max-width:720px){
+ body main{padding:12px 8px}
+ body main>h1{font-size:22px}
+ body main>.tabs{gap:4px;padding-top:6px}
+ body main>.tabs>button{flex:1 1 0;min-width:0;min-height:48px;font-size:14px;line-height:1.4;padding:10px 4px}
+ body main .panel .card{padding:12px;margin:10px 0;scroll-margin-top:72px}
+ body main .panel h2{font-size:18px;padding:8px 10px}
+ body main .panel :is(.sectionbar,.section-title-row){gap:8px;margin-bottom:12px}
+ body main .panel :is(input[type=number],input[type=text],select){min-height:44px}
+ body main .panel .wonder-level-field,
+ body main .panel .ui-standard-level-field{width:100%;justify-content:space-between;gap:10px;font-size:14px}
+ body main .panel :is(.wonder-level-field,.ui-standard-level-field)>label{font-size:14px}
+ body main .panel .wonder-level-field>.step-wrap,
+ body main .panel .ui-standard-level-step{height:44px;min-height:44px}
+ body main .panel .ui-standard-level-step>input{height:100%;min-height:0}
+ body main .panel .wonder-level-field>.step-wrap .step-controls,
+ body main .panel .ui-standard-step-controls{width:32px;flex-basis:32px}
+}
+</style>
 </head>
 <body><main>
 <h1>마야 문명 시뮬레이터</h1>
@@ -2845,5 +2915,66 @@ function postSize(){ try{ parent.postMessage({type:'wrks:viz:resize',height:docu
 window.addEventListener('load',()=>{loadState();renderAll();restoreActiveTab();postSize();});
 if('ResizeObserver' in window) new ResizeObserver(postSize).observe(document.body);
 </script>
-<script src="photo-import.js?v=20261209-mobile" defer></script><script src="update-check.js?v=20261123"></script></body>
+<script src="photo-import.js?v=20261209-mobile" defer></script><script src="update-check.js?v=20261123"></script><script id="china-ui-parity-normalizer-20261210">
+/* Match China-Culture's legend and level-input geometry without altering calculations. */
+(function(){
+ 'use strict';
+ function applyChinaMeasurements(){
+  var legend=document.querySelector('main > .legend');
+  if(legend && !legend.querySelector('.legend-box')){
+   legend.innerHTML='<span class="legend-item"><span class="legend-box legend-input" aria-hidden="true"></span>노란 칸에 입력</span>';
+  }
+  ['curLv','tgtLv'].forEach(function(id){
+   var input=document.getElementById(id);
+   if(!input || input.closest('.step-wrap'))return;
+   var label=document.querySelector('label[for="'+id+'"]');
+   var parent=input.parentNode;
+   if(parent && parent.matches && parent.matches('label')){
+    parent.classList.add('ui-standard-level-field');
+   }else if(parent && parent.classList){
+    parent.classList.add('ui-standard-level-field');
+   }
+   input.classList.add('ui-standard-level-input');
+   if(!input.hasAttribute('step'))input.step='1';
+   if(!input.getAttribute('aria-label'))input.setAttribute('aria-label',id==='curLv'?'현재 레벨':'목표 레벨');
+   var wrap=document.createElement('span');
+   wrap.className='step-wrap ui-standard-level-step';
+   var controls=document.createElement('span');
+   controls.className='ui-standard-step-controls';
+   [[1,'▲','늘리기'],[-1,'▼','줄이기']].forEach(function(item){
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='ui-standard-step-btn';
+    btn.dataset.delta=String(item[0]);
+    btn.textContent=item[1];
+    btn.setAttribute('aria-label',(id==='curLv'?'현재 레벨':'목표 레벨')+' '+item[2]);
+    controls.appendChild(btn);
+   });
+   parent.insertBefore(wrap,input);
+   wrap.appendChild(input);
+   wrap.appendChild(controls);
+  });
+ }
+ document.addEventListener('click',function(event){
+  var button=event.target.closest && event.target.closest('.ui-standard-step-btn');
+  if(!button)return;
+  var wrap=button.closest('.ui-standard-level-step');
+  var input=wrap&&wrap.querySelector('input[type="number"]');
+  if(!input || input.disabled)return;
+  var d=Number(button.dataset.delta)||0;
+  try{input.stepUp(d);}catch(e){
+   var v=Number(input.value)||0;
+   var next=v+d;
+   if(input.min!=='')next=Math.max(next,Number(input.min));
+   if(input.max!=='')next=Math.min(next,Number(input.max));
+   input.value=String(next);
+  }
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  input.dispatchEvent(new Event('change',{bubbles:true}));
+ });
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyChinaMeasurements,{once:true});
+ else applyChinaMeasurements();
+})();
+</script>
+</body>
 </html>
