@@ -954,12 +954,11 @@ body main .panel .summary .metric strong{font-size:20px;line-height:1.5;font-wei
 </style>
 <style id="china-ui-followup-20261210">
 /* China-style group separators and single-layer level steppers. */
-:root{--ui-group-divider:#79a96b}
-main .panel table tr.ui-group-divider > :is(td,th){border-top:3px solid var(--ui-group-divider)!important}
+:root{--ui-group-divider:#56854b}
+#panel-wonder :is(#ta,#tc) tr.ui-group-divider>td{border-block-start:3px solid var(--ui-group-divider)!important}
 @media(max-width:720px){
- main .panel table tr.ui-group-divider{border-top:3px solid var(--ui-group-divider)!important}
- main .panel table tr.ui-group-divider > :is(td,th){border-top-width:1px!important}
- main .panel table tr.ui-group-divider > :first-child{border-top:3px solid var(--ui-group-divider)!important}
+ #panel-wonder #ta tr.ui-group-divider{border-block-start:3px solid var(--ui-group-divider)!important;margin-block-start:12px}
+ #panel-wonder #ta tr.ui-group-divider>td{border-block-start:0!important}
 }
 body main .panel :is(.wonder-level-field,label:has(> .number-step > #curLv),label:has(> .number-step > #tgtLv)) > :is(.number-step,.step-wrap){
  display:flex!important;align-items:stretch!important;box-sizing:border-box;width:120px!important;max-width:120px!important;min-width:0!important;flex:0 0 120px!important;height:40px!important;min-height:40px!important;overflow:hidden;
@@ -1669,7 +1668,7 @@ function renderAdjustment(){
     const cls=diff===null?'':remainClass(diff);
     if(diff===null) missingHours.push(name);
     else if(diff< -1e-8) shortage.push(name);
-    return '<tr'+(name===productOrder[0]?' class="adjust-product-start"':'')+'><td class="name">'+name+'</td>'+
+    return '<tr'+(name===productOrder[0]?' class="ui-group-divider"':'')+'><td class="name">'+name+'</td>'+
       '<td class="num calc '+cls+'">'+(diff===null?'운영 시간 확인':fmtSignedPower(diff))+'</td><td class="num calc">'+fmtPower(current)+
       '</td><td class="num calc">'+fmtPower(required)+'</td></tr>';
   });
@@ -2064,20 +2063,20 @@ function productConversionRatio(name,lv,mode){
   const p=DATA.products[name+'|'+lv+'|'+mode],base=productBenchmark(name);
   return p&&base>0?happyCycleOutput(name,lv,p,100)*60/p.min/base:null;
 }
-function conversionRow(kind,name,mode){
+function conversionRow(kind,name,mode,divider=false){
   const isProduct=kind==='상품';
   const ratios=[1,2,3,4,5,6].map(lv=>{
     if(isProduct) return productConversionRatio(name,lv,mode);
     const base=resourceLv6PerBuildingOutputForHours(name,1);
     return base>0?resourceRate(name,{lv,count:1,happiness:100})/base:null;
   });
-  return '<tr><td class="name">'+name+'</td><td class="calc">'+mode+'</td>'+
+  return '<tr'+(divider?' class="ui-group-divider"':'')+'><td class="name">'+name+'</td><td class="calc">'+mode+'</td>'+
     ratios.map(r=>'<td class="num calc convert-ratio">'+(r===null?'—':fmtPower(r*100))+'</td>').join('')+'</tr>';
 }
 function renderConversion(){
   document.querySelector('#tc tbody').innerHTML=[
     ...resourceOrder.map(name=>conversionRow('자원',name,'연속')),
-    ...productOrder.flatMap(name=>productModes(name).map(mode=>conversionRow('상품',name,mode)))
+    ...productOrder.flatMap((name,index)=>productModes(name).map((mode,modeIndex)=>conversionRow('상품',name,mode,index===0&&modeIndex===0)))
   ].join('');
 }
 
@@ -3112,38 +3111,6 @@ if('ResizeObserver' in window) new ResizeObserver(postSize).observe(document.bod
  });
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyChinaMeasurements,{once:true});
  else applyChinaMeasurements();
-})();
-</script>
-<script id="china-ui-group-dividers-20261210">
-(function(){
- 'use strict';
- const groups=[["옥","흑요석","깃털"],[],["마스크","달력돌","단검","머리장식"]];
- const normalized=x=>String(x).replace(/\s+/g,'').trim();
- const stages=new Map(groups.flatMap((group,index)=>group.map(name=>[normalized(name),index])));
- const scope=':is(#tSleep,#tPower,#tConvert,#ts,#ta,#tc,#tw,#tGoal,#goalTable,#sleepTable,#powerTable,#convert)';
- function mark(){
-  document.querySelectorAll(scope).forEach(root=>{
-   const tables=root.matches('table')?[root]:Array.from(root.querySelectorAll('table'));
-   for(const table of tables)for(const body of table.tBodies){
-    let last=null;
-    for(const row of body.rows){
-     if(row.classList.contains('conversion-continuation'))continue;
-     const cell=row.cells[0];if(!cell)continue;
-     const label=normalized(cell.textContent);
-     const stage=stages.get(label);
-     if(stage===undefined)continue;
-     row.classList.toggle('ui-group-divider',last!==null&&last!==stage);
-     last=stage;
-    }
-   }
-  });
- }
- function init(){
-  mark();
-  const root=document.querySelector('#panel-wonder,#wonder');
-  if(root)new MutationObserver(mark).observe(root,{childList:true,subtree:true});
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
 <script id="egypt-photo-ui-controller-20261210">
