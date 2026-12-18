@@ -96,6 +96,19 @@ function stockNumber(text){
  const match=String(text).trim().match(/^[·:：]?\s*([0-9Oo][0-9Oo,]*(?:\.[0-9Oo]+)?\s*[KM]?)$/i);
  return match?quantity(match[1]):null;
 }
+// Inventory quantities are exact integers. OCR sometimes turns a comma into a
+// period or a space; accept only complete three-digit groups, never decimals.
+function productStockNumber(text){
+ const raw=String(text).trim().replace(/[Oo]/g,'0').replace(/[\u00a0\u202f]/g,' ').replace(/ +/g,' ');
+ if(!/^(?:0|[1-9]\d*|[1-9]\d{0,2}(?:[, .]\d{3})+)$/.test(raw))return null;
+ const value=Number(raw.replace(/[, .]/g,''));
+ return Number.isSafeInteger(value)&&value<=1e12?value:null;
+}
+// The top HUD alone can abbreviate larger values (e.g. 198.2K).
+function hudStockNumber(text){
+ const raw=String(text).trim().replace(/[Oo]/g,'0');
+ return /^\d+(?:\.\d+)?\s*[KM]$/i.test(raw)?quantity(raw):productStockNumber(raw);
+}
 // Tesseract builds can expose lines directly or nested inside block structure.
 // Text-only fallback still allows whole-line matching and manual completion.
 function recognizedLines(data){
@@ -117,16 +130,17 @@ function parseStockLines(lines){
  for(const line of lines){
   const text=Object.entries(STOCK_ALIASES).reduce((value,[alias,name])=>value.startsWith(alias)?name+value.slice(alias.length):value,clean(line.text)),stock=STOCKS.filter(s=>text.startsWith(clean(s.name))).sort((a,b)=>b.name.length-a.name.length)[0];
   if(!stock)continue;
-  let value=stockNumber(text.slice(clean(stock.name).length)),box=line.bbox;
+  const parse=stock.group==='products'?productStockNumber:hudStockNumber;
+  let value=parse(text.slice(clean(stock.name).length)),box=line.bbox;
   if(value===null&&box&&text===clean(stock.name)){
    const height=box.y1-box.y0;
-   const nearby=lines.filter(({bbox:p,text})=>p&&stockNumber(text)!==null&&(
+   const nearby=lines.filter(({bbox:p,text})=>p&&parse(text)!==null&&(
     (p.x0>=box.x1&&p.x0-box.x1<height*4&&Math.abs(p.y0-box.y0)<height*.6)||
     (p.y0>=box.y1&&p.y0-box.y1<height*1.5&&Math.abs(p.x0-box.x0)<height)
    )).sort((a,b)=>Math.hypot(a.bbox.x0-box.x0,a.bbox.y0-box.y0)-Math.hypot(b.bbox.x0-box.x0,b.bbox.y0-box.y0));
-   if(nearby.length===1){value=stockNumber(nearby[0].text);box=nearby[0].bbox;}
+   if(nearby.length===1){value=parse(nearby[0].text);box=nearby[0].bbox;}
   }
-  if(value!==null)out.push(entry('stock_'+stock.target,stock.name+' 보유량',value,{kind:'stock',target:stock.target,box}));
+  if(value!==null)out.push(entry('stock_'+stock.target,stock.name+' 보유량',value,{kind:'stock',target:stock.target,box,uncertain:stock.group==='products'}));
  }
  return out;
 }
@@ -142,7 +156,7 @@ function parseBuildingLines(lines,width,height){
  for(const [field,m]of [['lv',lv],['count',count]])out.push(entry(group+'_'+field,b.name+(field==='lv'?' 레벨':' 수량'),m?Number(m.match[1]):null,{kind:'building',building:b.id,field,group,anchor:p,box:m?.box,needsReview:true}));
  }return out;
 }
-function mergeFindings(additions){for(const f of additions){const prior=findings.find(p=>(f.kind==='stock'?p.kind==='stock'&&p.target===f.target:p.source===f.source&&p.building===f.building&&p.field===f.field&&Math.abs((p.anchor?.y0||0)-(f.anchor?.y0||0))<25&&Math.abs((p.anchor?.x0||0)-(f.anchor?.x0||0))<25));if(!prior){findings.push(f);continue;}if(f.value===null||f.value===undefined)continue;if(prior.value===null||prior.value===undefined){prior.value=f.value;prior.needsReview=!!f.needsReview;prior.preview=f.preview||prior.preview;}else if(prior.value!==f.value){prior.needsReview=true;prior.candidates=[...new Set([prior.value,f.value,...(prior.candidates||[])])];}}}
+function mergeFindings(additions){for(const f of additions){const prior=findings.find(p=>(f.kind==='stock'||f.kind==='rate'?p.kind===f.kind&&p.target===f.target:p.source===f.source&&p.building===f.building&&p.field===f.field&&Math.abs((p.anchor?.y0||0)-(f.anchor?.y0||0))<25&&Math.abs((p.anchor?.x0||0)-(f.anchor?.x0||0))<25));if(!prior){findings.push(f);continue;}if(f.value===null||f.value===undefined)continue;if(prior.value===null||prior.value===undefined){prior.value=f.value;prior.needsReview=!!f.needsReview;prior.uncertain=!!f.uncertain;prior.preview=f.preview||prior.preview;}else if(prior.value!==f.value){prior.needsReview=true;prior.uncertain=true;prior.candidates=[...new Set([prior.value,f.value,...(prior.candidates||[]),...(f.candidates||[])])];}}}
 // Overlapping scrolling screenshots show the same card at different positions.
 // Preserve its count once by matching a building and its displayed level.
 function dedupePhotoPages(){
@@ -173,7 +187,7 @@ function dedupePhotoPages(){
 // candidate selection and manual edits; never keep the first visual guess.
 function reviewLabel(f){if(f.kind!=='building')return f.label;const b=BUILDINGS.find(b=>b.id===f.building);if(!b)return f.label;const lv=findings.find(g=>g.group===f.group&&g.field==='lv')?.value;return b.name+(Number.isInteger(lv)&&lv>=1&&lv<=6?' (Lv.'+lv+')':'')+(f.field==='lv'?' 레벨':' 수량');}
 function syncReviewLabels(group){for(const [i,f]of findings.entries()){if(!group||f.group!==group)continue;const label=reviewLabel(f),node=document.querySelector('[data-photo-label="'+i+'"]');if(node)node.textContent=label;for(const [selector,suffix]of [['[data-photo-value="'+i+'"]',' 인식값'],['[data-photo-check="'+i+'"]',' 적용']])document.querySelector(selector)?.setAttribute('aria-label',label+suffix);}}
-function render(){el('photoReview').innerHTML=findings.length?'<button type="button" id="photoSelectAll">모두 선택</button> <button type="button" id="photoDeselectAll">모두 해제</button><table class="photo-table"><thead><tr><th>적용</th><th>항목</th><th>인식값 · 수정 가능</th></tr></thead><tbody>'+findings.map((f,i)=>'<tr><td><input type="checkbox" data-photo-check="'+i+'" '+(f.value!==null&&!f.needsReview&&!findings.some(g=>g.group&&g.group===f.group&&(g.value===null||g.needsReview))?'checked ':'')+'aria-label="'+safeText(reviewLabel(f))+' 적용"></td><td><span data-photo-label="'+i+'">'+safeText(reviewLabel(f))+'</span>'+(f.needsReview?'<small class="photo-caution">'+(f.value===null&&!f.candidates?.length?'인식값 없음 · 직접 입력':'추가 확인 필요')+'</small>':'')+'</td><td><input type="text" inputmode="decimal" placeholder="직접 입력" data-photo-value="'+i+'" value="'+(f.value??'')+'" aria-label="'+safeText(reviewLabel(f))+' 인식값">'+(f.candidates?.length&&(f.needsReview||f.candidates.length>1)?'<div class="photo-candidates">'+f.candidates.map(n=>'<button type="button" data-photo-pick="'+i+'" data-photo-number="'+n+'" aria-pressed="'+(f.value===n)+'">'+n+'</button>').join('')+'</div>':'')+(f.preview?'<img class="photo-preview" src="'+f.preview+'" alt="'+safeText(reviewLabel(f))+' 원본 숫자 확대">':'')+'</td></tr>').join('')+'</tbody></table><p class="photo-description">인식값을 수정한 뒤 적용할 항목을 체크하세요. 건물은 레벨과 수량을 함께 선택하세요. 기존 상세 설정의 다른 레벨은 유지됩니다.</p>':'';el('photoApply').disabled=!findings.length;}
+function render(){el('photoReview').innerHTML=findings.length?'<button type="button" id="photoSelectAll">모두 선택</button> <button type="button" id="photoDeselectAll">모두 해제</button><table class="photo-table"><thead><tr><th>적용</th><th>항목</th><th>인식값 · 수정 가능</th></tr></thead><tbody>'+findings.map((f,i)=>'<tr><td><input type="checkbox" data-photo-check="'+i+'" '+(f.value!==null&&!f.needsReview&&!findings.some(g=>g.group&&g.group===f.group&&(g.value===null||g.needsReview))?'checked ':'')+'aria-label="'+safeText(reviewLabel(f))+' 적용"></td><td><span data-photo-label="'+i+'">'+safeText(reviewLabel(f))+'</span>'+(f.needsReview?'<small class="photo-caution">'+(f.value===null&&!f.candidates?.length?'인식값 없음 · 직접 입력':f.uncertain?'판독 확인 필요 · 직접 선택':'추가 확인 필요')+'</small>':'')+'</td><td><input type="text" inputmode="decimal" placeholder="직접 입력" data-photo-value="'+i+'" value="'+(f.value??'')+'" aria-label="'+safeText(reviewLabel(f))+' 인식값">'+(f.candidates?.length&&(f.needsReview||f.candidates.length>1)?'<div class="photo-candidates">'+f.candidates.map(n=>'<button type="button" data-photo-pick="'+i+'" data-photo-number="'+n+'" aria-pressed="'+(f.value===n)+'">'+n+'</button>').join('')+'</div>':'')+(f.preview?'<img class="photo-preview" src="'+f.preview+'" alt="'+safeText(reviewLabel(f))+' 원본 숫자 확대">':'')+'</td></tr>').join('')+'</tbody></table><p class="photo-description">인식값을 수정한 뒤 적용할 항목을 체크하세요. 건물은 레벨과 수량을 함께 선택하세요. 자원 건물은 상세 설정을 적용하고, 시간당 생산량이 인식된 자원은 직접 입력 방식으로 반영합니다. 기존 상세 설정의 다른 레벨은 유지됩니다.</p>':'';el('photoApply').disabled=!findings.length;}
 // Coordinates describe the wide Korean game layout at a reference height of 709px.
 function photoCrop(canvas,[x,y,w,h],threshold,light){
  const scale=canvas.height/709,cv=document.createElement('canvas');
@@ -260,20 +274,54 @@ async function readGameLayout(worker,canvas,kind){
   return {data,preview:()=>photoCrop(canvas,box,null,false).toDataURL('image/png')};
  };
  async function readNumber(box,light){
-  const attempts=light?[[105,true,'7'],[145,true,'7'],[null,false,'8']]:
+  const attempts=light?[[95,true,'7'],[115,true,'7'],[null,false,'8'],[145,true,'7']]:
    [[145,false,'7'],[185,false,'7'],[null,false,'8']];
   const found=[],preview=photoCrop(canvas,box,null,false).toDataURL('image/png');
   for(const [threshold,bright,psm] of attempts){
    await worker.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:'0123456789Oo.,KkMm'});
    const result=await read(box,threshold,bright);
-   const value=stockNumber(result.data.text);
+   const value=light?hudStockNumber(result.data.text):stockNumber(result.data.text);
    if(value!==null)found.push(value);
    if(found.filter(n=>n===value).length>=2)break;
   }
   const distinct=[...new Set(found)];
   const value=found.length?[...distinct].sort((a,b)=>found.filter(x=>x===b).length-found.filter(x=>x===a).length||String(b).length-String(a).length)[0]:null;
   await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});
-  return {value,candidates:distinct.length>1?distinct:undefined,needsReview:distinct.length>1||value===null,preview};
+  return {value,candidates:distinct.length>1?distinct:undefined,uncertain:distinct.length!==1||found.length<2,needsReview:distinct.length!==1||found.length<2,preview};
+ }
+ // Separate stock numerals from the label immediately above them. Read the
+ // same number using different image preparations, not the broad label crop.
+ async function readProductNumber(box){
+  const attempts=[[115,false,'7'],[145,false,'7'],[null,false,'8']];
+  const found=[],preview=photoCrop(canvas,box,null,false).toDataURL('image/png');
+  for(const [threshold,light,psm] of attempts){
+   await worker.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:'0123456789Oo.,'});
+   const result=await read(box,threshold,light);
+   const value=productStockNumber(result.data.text);
+   if(value!==null)found.push(value);
+  }
+  // A single isolated digit (especially 0) can be ignored in word mode.
+  // Use single-character mode only if a narrow connected ink region is visible.
+  if(found.length<2){
+   const [x,y,w,h]=box,cv=photoCrop(canvas,box,145,false);
+   const pixels=cv.getContext('2d').getImageData(16,16,w*4,h*4).data;
+   let left=w*4,right=-1,top=h*4,bottom=-1;
+   for(let iy=0;iy<h*4;iy++)for(let ix=0;ix<w*4;ix++)if(pixels[(iy*w*4+ix)*4]<128){
+    left=Math.min(left,ix);right=Math.max(right,ix);top=Math.min(top,iy);bottom=Math.max(bottom,iy);
+   }
+   if(right>=left&&bottom-top>=24&&right-left<=56&&right-left<(bottom-top)*.95){
+    await worker.setParameters({tessedit_pageseg_mode:'10',tessedit_char_whitelist:'0123456789'});
+    const result=await read([x,y,Math.min(w,Math.ceil((right+1)/4)+4),h],145,false);
+    const value=productStockNumber(result.data.text);
+    if(value!==null&&value<10)found.push(value);
+   }
+  }
+  const distinct=[...new Set(found)],votes=n=>found.filter(v=>v===n).length;
+  distinct.sort((a,b)=>votes(b)-votes(a));
+  const value=distinct[0]??null;
+  const uncertain=distinct.length!==1||votes(value)<2;
+  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});
+  return {value,candidates:distinct.length>1?distinct:undefined,uncertain,needsReview:uncertain,preview};
  }
  const rows=[];
  try{
@@ -291,20 +339,23 @@ async function readGameLayout(worker,canvas,kind){
     const upperBar=photoPixels(canvas,...centered([655,15,63,29]));
     if(colorRatio(featherIcon,isBadgeOrange)<.18||colorRatio(featherBar,blue)<.38||colorRatio(upperBar,blue)<.33)return [];
     const n=await readNumber(centered([655,60,78,30]),true);
-    return n.value===null?[]:[entry('stock_깃털','깃털 보유량',n.value,{kind:'stock',target:'깃털',preview:n.preview,candidates:n.candidates,needsReview:n.needsReview})];
+    return n.value===null?[]:[entry('stock_깃털','깃털 보유량',n.value,{kind:'stock',target:'깃털',preview:n.preview,candidates:n.candidates,uncertain:!!n.uncertain,needsReview:n.needsReview})];
    }
-   // Wide padded rectangles retain all digits, especially 25,450 in the second row.
+   // HUD has light text on blue. Inventory has dark integers in separate
+   // rows: exclude the label above and the divider below each number.
    const positions=[
     ['옥',[548,10,87,36],true],
     ['흑요석',[655,10,88,36],true],
-    ['마스크',[368,179,111,38],false],
-    ['달력돌',[682,179,113,38],false],
-    ['단검',[992,179,114,38],false],
-    ['머리장식',[368,261,113,39],false]
+    ['마스크',[372,184,132,27],false],
+    ['달력돌',[686,184,132,27],false],
+    ['단검',[998,184,132,27],false],
+    ['머리장식',[372,267,132,27],false]
    ];
    for(const [target,box,light] of positions){
-    const n=await readNumber(centered(box),light);
-    if(n.value!==null)rows.push(entry('stock_'+target,target+' 보유량',n.value,{kind:'stock',target,preview:n.preview,candidates:n.candidates,needsReview:n.needsReview}));
+    const n=light?await readNumber(centered(box),true):await readProductNumber(centered(box));
+    // Keep unreadable product slots visible for manual entry. Do not replace
+    // a missing exact crop with unrelated text read elsewhere in the window.
+    if(n.value!==null||!light)rows.push(entry('stock_'+target,target+' 보유량',n.value,{kind:'stock',target,preview:n.preview,candidates:n.candidates,uncertain:!!n.uncertain,needsReview:n.needsReview}));
    }
   }else{
    // Footer text may blend with foliage; detect individual cards instead.
@@ -381,7 +432,86 @@ async function readGameLayout(worker,canvas,kind){
   await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});
  }
 }
+// Find the resource information card by its wide blue header and cream body.
+// Detect its actual position; the left edge moves depending on the tapped HUD resource.
+function resourcePopupBounds(canvas){
+ const width=Math.round(canvas.width*709/canvas.height);
+ if(width<1380||width>1700)return null;
+ const cv=document.createElement('canvas');cv.width=width;cv.height=709;
+ const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(canvas,0,0,width,709);
+ const pixels=ctx.getImageData(0,0,width,709).data;
+ const pixel=(x,y)=>{const i=(y*width+x)*4;return [pixels[i],pixels[i+1],pixels[i+2]];};
+ const blue=(x,y)=>{const [r,g,b]=pixel(x,y);return r>=28&&r<=80&&g>=91&&g<=145&&b>=150&&b<=215&&g>=r+40&&b>=g+40;};
+ const paper=(x,y)=>{const [r,g,b]=pixel(x,y);return r>225&&g>215&&b>165&&r>=g&&g>b+15;};
+ for(let y=30;y<=210;y+=2){
+  for(let x=4;x<width-4;){
+   if(!blue(x,y)){x+=2;continue;}
+   const start=x;
+   while(x<width-4&&blue(x,y))x+=2;
+   const span=x-start;
+   if(span<416||span>460)continue;
+   const probe=start+Math.round(span*.8);
+   let top=y;while(top>0&&blue(probe,top-1))top--;
+   if(top+274>=709||!blue(probe,top+65)||!blue(probe,top+90)||
+      !paper(probe,top+110)||!paper(probe,top+155)||!paper(probe,top+250))continue;
+   // Recheck the side boundaries at a clean scanline about 8px below the top.
+   let l=probe,r=probe;
+   while(l>0&&blue(l-1,top+8))l--;
+   while(r+1<width&&blue(r+1,top+8))r++;
+   if(r-l>=416&&r-l<=460)return {x:l,y:top};
+  }
+ }
+ return null;
+}
+async function readResourcePopup(worker,canvas){
+ const bounds=resourcePopupBounds(canvas);if(!bounds)return null;
+ const {x,y}=bounds;
+ const crop=(box,t=null,light=false)=>photoCrop(canvas,[x+box[0],y+box[1],box[2],box[3]],t,light);
+ const recognize=async(box,t,light,psm,whitelist)=>{
+  await worker.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:whitelist});
+  return (await worker.recognize(crop(box,t,light))).data.text;
+ };
+ try{
+  const nameText=clean(await recognize([104,18,180,31],135,true,'7',''));
+  let target=resourceOrder.find(n=>nameText===n||nameText.startsWith(n));
+  // The two distinctive resource icons also identify a popup if Korean OCR fails.
+  // Do not guess feather or cocoa from an orange/brown icon.
+  if(!target){
+   const icon=photoPixels(canvas,x+34,y+20,31,57);
+   const green=colorRatio(icon,(r,g,b)=>g>r+20&&g>b+8);
+   const gray=colorRatio(icon,(r,g,b)=>Math.max(r,g,b)-Math.min(r,g,b)<24&&Math.max(r,g,b)<220);
+   if(green>.33&&gray<.12)target='옥';
+   else if(gray>.33&&green<.12)target='흑요석';
+  }
+  if(!target)return null;
+  const number=async(box,attempts,parser,whitelist)=>{
+   const found=[];
+   for(const [threshold,light,psm] of attempts){
+    const value=parser(await recognize(box,threshold,light,psm,whitelist));
+    if(value!==null)found.push(value);
+   }
+   const distinct=[...new Set(found)],votes=n=>found.filter(v=>v===n).length;
+   distinct.sort((a,b)=>votes(b)-votes(a));
+   const value=distinct[0]??null,uncertain=distinct.length!==1||votes(value)<2;
+   return {value,candidates:distinct.length>1?distinct:undefined,uncertain,needsReview:uncertain,preview:crop(box).toDataURL('image/png')};
+  };
+  // Require the unit separator (or Hangul unit) to avoid treating stray OCR
+  // digits from "시간" as part of the hourly production number.
+  const parseRate=text=>{
+   const m=String(text).trim().match(/^([0-9Oo][0-9Oo,. ]*)\s*(?:\/|시간)/);
+   return m?productStockNumber(m[1]):null;
+  };
+  const rate=await number([47,128,182,27],[[105,false,'7'],[145,false,'7'],[null,false,'7']],parseRate,'0123456789Oo.,/시간');
+  const stock=await number([155,50,170,30],[[130,true,'7'],[155,true,'7'],[null,false,'7']],hudStockNumber,'0123456789Oo.,KkMm');
+  return [
+   entry('rate_'+target,target+' 시간당 생산량',rate.value,{kind:'rate',target,...rate}),
+   entry('stock_'+target,target+' 보유량',stock.value,{kind:'stock',target,...stock})
+  ];
+ }finally{await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});}
+}
 async function recognizePhoto(w,canvas){
+ const popup=await readResourcePopup(w,canvas);
+ if(popup)return popup;
  const stockRows=await readGameLayout(w,canvas,'stocks');
  const localRows=stockRows.length?stockRows:await readGameLayout(w,canvas,'buildings');
  const kind=stockRows.length?'stock':localRows.length?'building':null;
@@ -445,6 +575,10 @@ async function scan(){
    }catch(e){failed.push('사진 '+(i+1)+' · '+e.message);}
   }
   dedupePhotoPages();
+  // A directly displayed game rate takes precedence over the same resource's
+  // estimated building production. Other resource and product buildings stay.
+  const rated=new Set(findings.filter(f=>f.kind==='rate'&&f.value!==null).map(f=>f.target));
+  findings=findings.filter(f=>!(f.kind==='building'&&rated.has(f.building)));
   const recognized=findings.filter(f=>f.value!==null||f.candidates?.length).length;
   render();
   status([recognized?'인식값 '+recognized+'개 · 사진과 비교한 뒤 적용하세요.':'읽을 수 있는 건물과 보유량이 없습니다.',...failed].join(' / '),!recognized||failed.length>0);
@@ -452,16 +586,16 @@ async function scan(){
  finally{busy=false;el('photoScan').disabled=false;syncClear();}
 }
 function validPhotoValue(f,value){
- return value!==null&&(f.kind!=='building'||(value>=0&&(f.field==='lv'?value>=1&&value<=6:value<=100000)));
+ return value!==null&&(f.kind!=='rate'||value>=0)&&(f.kind!=='building'||(value>=0&&(f.field==='lv'?value>=1&&value<=6:value<=100000)));
 }
 function selectAllPhotoValues(){
  const boxes=[...el('photoReview').querySelectorAll('[data-photo-check]')];
  const readValue=i=>quantity(el('photoReview').querySelector('[data-photo-value="'+i+'"]').value);
- const eligible=findings.map((f,i)=>validPhotoValue(f,readValue(i))&&(f.confirmed||(f.candidates?.length||0)<=1));
+ const eligible=findings.map((f,i)=>validPhotoValue(f,readValue(i))&&(f.confirmed||(!f.uncertain&&(f.candidates?.length||0)<=1)));
  const incomplete=new Set(findings.filter((f,i)=>f.kind==='building'&&!eligible[i]).map(f=>f.building));
  for(const [i,box] of boxes.entries())box.checked=eligible[i]&&!incomplete.has(findings[i].building);
  const skipped=boxes.filter(box=>!box.checked).length;
- status(skipped?'입력값이 없거나 후보가 다른 항목 '+skipped+'개를 제외하고 선택했습니다.':'읽은 값을 모두 선택했습니다.');
+ status(skipped?'입력값이 없거나 추가 확인이 필요한 항목 '+skipped+'개를 제외하고 선택했습니다.':'읽은 값을 모두 선택했습니다.');
 }
 function apply(){
  if(busy)return;
@@ -476,12 +610,17 @@ function apply(){
   selected.push({...f,value:n});
  }
  if(!selected.length){status('적용할 항목을 체크해주세요.',true);return;}
- const groups=new Map(),stocks=new Set();
+ const groups=new Map(),stocks=new Set(),rates=new Set();
  for(const f of selected){
   if(f.kind==='stock'){
    if(stocks.has(f.target)){status('같은 보유량은 하나만 선택하세요.',true);return;}
    stocks.add(f.target);continue;
   }
+  if(f.kind==='rate'){
+   if(rates.has(f.target)){status('같은 자원의 시간당 생산량은 하나만 선택하세요.',true);return;}
+   rates.add(f.target);continue;
+  }
+  if(selected.some(row=>row.kind==='rate'&&row.target===f.building))continue;
   if(!groups.has(f.group))groups.set(f.group,{building:f.building});
   const g=groups.get(f.group);
   if(g[f.field]!==undefined){status('같은 건물 값은 중복 적용할 수 없습니다.',true);return;}
@@ -522,11 +661,19 @@ function apply(){
     updated.push({lv,count,mode:supportedMode(b.production,lv,old.mode)||referenceRecipe(b.production,lv,'최장')?.mode||'30분',hours:'',happiness:old.happiness});
    else updated.push({lv,count,hours:'',happiness:old.happiness});
   }
-  const keepDetails=!!previous?.enabled||updated.length>1;
+  const keepDetails=b.group==='resources'||!!previous?.enabled||updated.length>1;
   details[b.production]={enabled:keepDetails,rows:keepDetails?updated:[]};
   old.lv=rows[0].lv;
   old.bldgs=keepDetails?updated.reduce((sum,r)=>sum+Number(r.count||0),0):rows.reduce((sum,r)=>sum+r.count,0);
   if(b.group==='products')old.mode=supportedMode(b.production,old.lv,old.mode)||referenceRecipe(b.production,old.lv,'최장')?.mode||'30분';
+ }
+ // Exact hourly production includes the game's happiness/wonder bonuses.
+ // Disable building-based output for this resource, but retain old detail rows
+ // so switching back to detailed configuration remains possible.
+ for(const f of selected.filter(f=>f.kind==='rate')){
+  if(!resourceOrder.includes(f.target))continue;
+  state.resources[f.target].hourlyRate=f.value;
+  resourceDetails[f.target].enabled=false;
  }
  normalizeState();
  syncUIFromState();
@@ -556,3 +703,4 @@ el('photoReview').oninput=e=>{const i=e.target.dataset.photoValue;if(i!==undefin
 el('photoImportBtn').onclick=()=>el('photoImportDialog').showModal();el('photoImportClose').onclick=()=>el('photoImportDialog').close();el('photoScan').onclick=scan;el('photoApply').onclick=apply;el('photoReset').onclick=reset;
 el('photoFiles').onchange=()=>{findings=[];render();syncClear();status('사진 '+el('photoFiles').files.length+'장 선택');};
 })();
+
