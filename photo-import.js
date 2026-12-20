@@ -265,6 +265,37 @@ function badgeRowOffset(canvas){
  return Math.round(nearby.reduce((sum,item)=>sum+item.offset,0)/nearby.length);
 }
 const isBadgeOrange=(r,g,b)=>r>175&&g>98&&g<227&&b<140&&r>g+30&&g>b+20;
+function badgeDigitBox(canvas,box){
+ const [x,y,w,h]=box,cv=photoCrop(canvas,box,128,false);
+ const pixels=cv.getContext('2d').getImageData(16,16,w*4,h*4).data;
+ // Ignore the circle edge: count dark ink only in the central band.
+ const projection=Array.from({length:w*4},(_,ix)=>{
+  let n=0;
+  for(let iy=0;iy<h*4;iy++){
+   // Restrict dark pixels to the inner disk; adjacent background and the
+   // border of this small badge are often much darker than the letters.
+   if(Math.hypot(ix/4-13.5,iy/4-10.5)<12&&pixels[(iy*w*4+ix)*4]<128)n++;
+  }
+  return n;
+ });
+ const spans=[];
+ for(let i=0;i<projection.length;){
+  if(projection[i]<5){i++;continue;}
+  const start=i;while(i<projection.length&&projection[i]>=5)i++;
+  if(i-start>=8)spans.push([start,i]);
+ }
+ // The prefix must be a distinct glyph and have room for at least one digit.
+ if(spans.length<2||spans[0][0]<5||spans[0][1]-spans[0][0]>48)return null;
+ const gap=spans[1][0]-spans[0][1];
+ if(gap<3)return null;
+ const left=Math.max(0,Math.floor((spans[0][1]+gap/2)/4));
+ const right=Math.min(w,Math.ceil(spans.at(-1)[1]/4)+1);
+ // Only assert a single digit for a narrow isolated band. Two
+ // neighboring digits can touch, so wider/multiple bands must remain open.
+ const singleDigit=spans.length===2&&spans[1][1]-spans[1][0]<=35;
+ return right-left>=4?{box:[x+left,y+2,right-left,h-4],singleDigit}:null;
+}
+
 async function readGameLayout(worker,canvas,kind){
  const referenceWidth=canvas.width*709/canvas.height;
  if(referenceWidth<1380||referenceWidth>1700)return [];
@@ -386,30 +417,43 @@ async function readGameLayout(worker,canvas,kind){
     const badge=[x+94,y-37,37,37];
     const orange=colorRatio(photoPixels(canvas,...badge),isBadgeOrange);
     const core=colorRatio(photoPixels(canvas,x+103,y-28,20,20),isBadgeOrange);
-    let count=null,preview;
+    let count=null,preview,countCandidates,countUncertain=false;
     if(orange>.25||core>.32){
-     const readings=[];
-     const readCountText=text=>{
-      const normal=String(text).replace(/[\s·,:：]/g,'').replace(/[xX×✕]/g,'').replace(/[Oo]/g,'0').replace(/[Ss]/g,'5').replace(/[Il|]/g,'1');
-      return /^[1-9]\d{0,2}$/.test(normal)?Number(normal):null;
-     };
-     // Cropped xN text may be recognized as "x5", "X5" or just "5".
+     // Separate the printed x prefix from the digits. OCR of the entire
+     // badge can turn x3 into 13 (or x6 into 16). Use the first connected
+     // horizontal ink band for the prefix, then OCR only the remaining ink.
+     const readings=[],wholeReadings=[];
+     const inner=[x+99,y-29,29,23];
+     const digitBox=badgeDigitBox(canvas,inner);
+     const add=(arr,n)=>{if(Number.isInteger(n)&&n>=2&&n<=999)arr.push(n);};
+     if(digitBox){
+      for(const [threshold,psm] of [[110,'7'],[145,'7'],[null,'8'],[128,digitBox.singleDigit?'10':'7']]){
+       await worker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:psm});
+       const result=await read(digitBox.box,threshold,false);
+       const t=String(result.data.text).replace(/\s/g,'');
+       if(/^\d{1,3}$/.test(t)&&(!digitBox.singleDigit||t.length===1))add(readings,Number(t));
+      }
+     }
+     // A whole-badge result is trusted only when OCR actually sees x/×.
+     // An unprefixed sequence could contain an OCR mistake for the prefix.
      const attempts=[
       [[x+97,y-30,35,29],105,false,'7'],
       [[x+99,y-28,30,24],140,false,'8'],
       [[x+103,y-26,26,19],125,false,'8'],
       [[x+98,y-29,33,27],null,false,'7']
      ];
-     await worker.setParameters({tessedit_char_whitelist:'0123456789xX'});
+     await worker.setParameters({tessedit_char_whitelist:'0123456789xX×'});
      for(const [box,threshold,light,psm] of attempts){
       await worker.setParameters({tessedit_pageseg_mode:psm});
       const result=await read(box,threshold,light);
-      const value=readCountText(result.data.text);
-      if(value!==null)readings.push(value);
-      if(readings.filter(n=>n===value).length>=2)break;
+      const t=String(result.data.text).replace(/[\s·,:：]/g,'');
+      const match=t.match(/^[xX×](\d{1,3})$/);
+      if(match&&(!digitBox?.singleDigit||match[1].length===1))add(wholeReadings,Number(match[1]));
      }
-     const sorted=[...new Set(readings)].sort((a,b)=>readings.filter(x=>x===b).length-readings.filter(x=>x===a).length);
+     const all=[...readings,...wholeReadings],sorted=[...new Set(all)].sort((a,b)=>all.filter(n=>n===b).length-all.filter(n=>n===a).length);
      count=sorted[0]??null;
+     countCandidates=sorted.length>1?sorted:undefined;
+     countUncertain=sorted.length!==1||all.filter(n=>n===count).length<2;
      preview=photoCrop(canvas,badge,null,false).toDataURL('image/png');
      await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});
     }else if(core<.20){
@@ -420,7 +464,7 @@ async function readGameLayout(worker,canvas,kind){
     const scale=canvas.height/709,anchor={x0:x*scale,y0:y*scale};
     const group=building.id+'_'+x+'_'+y;
     for(const [field,value,image] of [['lv',lv,level.preview()],['count',count,preview]]){
-     rows.push(entry(group+'_'+field,building.name+(field==='lv'?' 레벨':' 수량'),value,{kind:'building',building:building.id,field,group,anchor,preview:image}));
+     rows.push(entry(group+'_'+field,building.name+(field==='lv'?' 레벨':' 수량'),value,{kind:'building',building:building.id,field,group,anchor,preview:image,...(field==='count'?{candidates:countCandidates,uncertain:countUncertain,needsReview:countUncertain}:{})}));
     }
    }
   }
@@ -452,8 +496,12 @@ function resourcePopupBounds(canvas){
    if(span<416||span>460)continue;
    const probe=start+Math.round(span*.8);
    let top=y;while(top>0&&blue(probe,top-1))top--;
-   if(top+274>=709||!blue(probe,top+65)||!blue(probe,top+90)||
-      !paper(probe,top+110)||!paper(probe,top+155)||!paper(probe,top+250))continue;
+   // The card height depends on the length of the description (feather
+   // has two lines, jade/obsidian often have three). Validate the cream
+   // body below the header at its margins, not at a fixed bottom edge.
+   if(top+215>=709||!blue(probe,top+65)||!blue(probe,top+90))continue;
+   const paperLeft=start+12,paperRight=start+span-14;
+   if(![110,155,200].every(dy=>paper(paperLeft,top+dy)&&paper(paperRight,top+dy)))continue;
    // Recheck the side boundaries at a clean scanline about 8px below the top.
    let l=probe,r=probe;
    while(l>0&&blue(l-1,top+8))l--;
@@ -463,8 +511,8 @@ function resourcePopupBounds(canvas){
  }
  return null;
 }
-async function readResourcePopup(worker,canvas){
- const bounds=resourcePopupBounds(canvas);if(!bounds)return null;
+async function readResourcePopup(worker,canvas,bounds=resourcePopupBounds(canvas)){
+ if(!bounds)return null;
  const {x,y}=bounds;
  const crop=(box,t=null,light=false)=>photoCrop(canvas,[x+box[0],y+box[1],box[2],box[3]],t,light);
  const recognize=async(box,t,light,psm,whitelist)=>{
@@ -510,8 +558,11 @@ async function readResourcePopup(worker,canvas){
  }finally{await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});}
 }
 async function recognizePhoto(w,canvas){
- const popup=await readResourcePopup(w,canvas);
- if(popup)return popup;
+ const bounds=resourcePopupBounds(canvas);
+ // A resource information card must never be interpreted as a building
+ // list. A failed/unsupported name is left unread instead of creating
+ // phantom cards from the explanatory text (e.g. '새장에서 생산').
+ if(bounds)return await readResourcePopup(w,canvas,bounds)||[];
  const stockRows=await readGameLayout(w,canvas,'stocks');
  const localRows=stockRows.length?stockRows:await readGameLayout(w,canvas,'buildings');
  const kind=stockRows.length?'stock':localRows.length?'building':null;
@@ -710,4 +761,5 @@ el('photoReview').oninput=e=>{const i=e.target.dataset.photoValue;if(i!==undefin
 el('photoImportBtn').onclick=()=>el('photoImportDialog').showModal();el('photoImportClose').onclick=()=>el('photoImportDialog').close();el('photoScan').onclick=scan;el('photoApply').onclick=apply;el('photoReset').onclick=reset;
 el('photoFiles').onchange=()=>{findings=[];render();syncClear();status('사진 '+el('photoFiles').files.length+'장 선택');};
 })();
+
 
